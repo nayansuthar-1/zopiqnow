@@ -432,19 +432,29 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
           const SizedBox(height: 12),
           Divider(height: 1, thickness: 1, color: isDark ? Colors.white12 : const Color(0xFFEEEEEE)),
           const SizedBox(height: 12),
+          // "Grand Total Paid" at 16/w800 against a five-figure sum at 20/w900
+          // is most of a 320dp screen before the text scale is touched. The
+          // total keeps its width — it is the single number this whole screen
+          // exists to state — and the words give.
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
-              Text(
-                isOpen ? 'To pay' : 'Grand Total Paid',
-                style: t.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
-                  color: isDark ? Colors.white : const Color(0xFF111111),
+              Expanded(
+                child: Text(
+                  isOpen ? 'To pay' : 'Grand Total Paid',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                    color: isDark ? Colors.white : const Color(0xFF111111),
+                  ),
                 ),
               ),
+              const SizedBox(width: ZopiqSpacing.md),
               Text(
                 '₹${order.total}',
+                maxLines: 1,
                 style: t.titleLarge?.copyWith(
                   fontWeight: FontWeight.w900,
                   fontSize: 20,
@@ -770,18 +780,27 @@ class _FlatBillRow extends StatelessWidget {
     final TextTheme t = Theme.of(context).textTheme;
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
+    // The label yields, the figure never does. Bill lines are written
+    // server-side and grow — "Delivery partner fee (night)" is already a long
+    // way past what fits beside an amount.
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          label,
-          style: t.bodyMedium?.copyWith(
-            color: isDark ? Colors.white70 : const Color(0xFF666666),
-            fontSize: 13.5,
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: t.bodyMedium?.copyWith(
+              color: isDark ? Colors.white70 : const Color(0xFF666666),
+              fontSize: 13.5,
+            ),
           ),
         ),
+        const SizedBox(width: ZopiqSpacing.md),
         Text(
           value,
+          textAlign: TextAlign.end,
           style: t.bodyMedium?.copyWith(
             fontWeight: FontWeight.w700,
             fontSize: 13.5,

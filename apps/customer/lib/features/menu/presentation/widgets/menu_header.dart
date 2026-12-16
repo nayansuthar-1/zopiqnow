@@ -125,21 +125,43 @@ class _CircleIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onPressed;
 
+  /// The smallest a tap target may be.
+  ///
+  /// 48dp is Android's figure and 44pt is Apple's; this takes the larger. The
+  /// circle itself stays 40 — it is drawn to sit in the header and growing it
+  /// would crowd the photograph — so the target is a transparent 48 around a
+  /// 40 ring, which is the usual way to buy the one without changing the
+  /// other.
+  static const double _minTarget = 48;
+
+  /// How big the ring looks.
+  static const double _ringSize = 40;
+
   @override
   Widget build(BuildContext context) {
     final ZopiqColors zc = context.zc;
     return Center(
-      child: InkWell(
-        onTap: onPressed,
-        customBorder: const CircleBorder(),
-        child: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: zc.divider),
+      // Back, and share, on the restaurant's own header — two of the most
+      // pressed controls in the app, and both were 40dp. Eight points short of
+      // the minimum does not read as a bug, it reads as a control that
+      // sometimes does not answer.
+      child: SizedBox(
+        width: _minTarget,
+        height: _minTarget,
+        child: InkWell(
+          onTap: onPressed,
+          customBorder: const CircleBorder(),
+          child: Center(
+            child: Container(
+              width: _ringSize,
+              height: _ringSize,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: zc.divider),
+              ),
+              child: Icon(icon, size: 20, color: zc.textStrong),
+            ),
           ),
-          child: Icon(icon, size: 20, color: zc.textStrong),
         ),
       ),
     );

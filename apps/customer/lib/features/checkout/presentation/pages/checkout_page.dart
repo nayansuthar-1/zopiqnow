@@ -550,11 +550,19 @@ class _OfferChip extends StatelessWidget {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      Text(
-                        offer.code,
-                        style: t.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.4,
+                      // The code is the thing being offered and keeps its
+                      // width; the "only here" qualifier beside it is the part
+                      // that gives, since a coupon code is typed by whoever
+                      // created the campaign and has no length anybody checks.
+                      Flexible(
+                        child: Text(
+                          offer.code,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.4,
+                          ),
                         ),
                       ),
                       if (offer.isExclusive) ...<Widget>[

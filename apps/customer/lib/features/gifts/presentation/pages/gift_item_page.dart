@@ -140,11 +140,19 @@ class _GiftItemBody extends StatelessWidget {
               style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
             ),
             const SizedBox(width: ZopiqSpacing.sm),
-            Text(
-              '₹$originalMrp',
-              style: t.titleSmall?.copyWith(
-                color: zc.textMuted,
-                decoration: TextDecoration.lineThrough,
+            // Three figures on one line — price, struck MRP, discount badge —
+            // with the price at headlineSmall/w900. The struck MRP is the one
+            // that gives: it is context, and the badge next to it already says
+            // the same thing as a percentage.
+            Flexible(
+              child: Text(
+                '₹$originalMrp',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.titleSmall?.copyWith(
+                  color: zc.textMuted,
+                  decoration: TextDecoration.lineThrough,
+                ),
               ),
             ),
             const SizedBox(width: ZopiqSpacing.sm),

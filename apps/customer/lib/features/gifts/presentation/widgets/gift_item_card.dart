@@ -256,12 +256,21 @@ class _GiftItemCardState extends State<GiftItemCard> {
                                           ),
                                         ),
                                         const SizedBox(width: 3),
-                                        Text(
-                                          '₹$originalMrp',
-                                          style: t.bodySmall?.copyWith(
-                                            color: zc.textMuted,
-                                            decoration: TextDecoration.lineThrough,
-                                            fontSize: 10,
+                                        // The struck MRP gives before the live
+                                        // price does — this is a fixed-width
+                                        // rail card and a four-figure gift
+                                        // leaves the pair wider than the tile.
+                                        Flexible(
+                                          child: Text(
+                                            '₹$originalMrp',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: t.bodySmall?.copyWith(
+                                              color: zc.textMuted,
+                                              decoration:
+                                                  TextDecoration.lineThrough,
+                                              fontSize: 10,
+                                            ),
                                           ),
                                         ),
                                       ],
