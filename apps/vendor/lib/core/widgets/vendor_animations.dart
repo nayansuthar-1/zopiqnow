@@ -18,6 +18,28 @@ class VendorFadeSlide extends StatefulWidget {
   final Duration duration;
   final double offsetY;
 
+  /// How many rows of a list get a staggered entrance. Roughly a screenful of
+  /// tickets.
+  static const int _maxStaggered = 6;
+
+  /// The entrance delay for row [index] of a list.
+  ///
+  /// **A lazily-built list must not stagger by raw index.** The queue is a
+  /// `ListView.builder`, so ticket 15 is not built until it is scrolled to —
+  /// and it was being built with a `15 * 60ms` delay, which this widget spends
+  /// at **opacity zero**. During a rush, a kitchen scrolling its own queue
+  /// found blank space where the next ticket should be, for most of a second,
+  /// and again on every stream update that rebuilt the row. On the one screen
+  /// this app exists for.
+  ///
+  /// So the stagger belongs to the *opening* of the screen, not to the row:
+  /// the first screenful cascades, and everything after it appears when it is
+  /// built, which is when the cook asked for it. The 350ms fade still runs —
+  /// that is an entrance, not a wait.
+  static Duration stagger(int index, {int step = 60}) => Duration(
+    milliseconds: index < _maxStaggered ? index * step : 0,
+  );
+
   @override
   State<VendorFadeSlide> createState() => _VendorFadeSlideState();
 }

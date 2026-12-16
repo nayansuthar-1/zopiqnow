@@ -281,10 +281,15 @@ class _RunBody extends StatelessWidget {
       padding: const EdgeInsets.all(ZopiqSpacing.pageGutter),
       itemCount: run.length,
       itemBuilder: (BuildContext context, int i) => RiderFadeSlide(
-        delay: Duration(milliseconds: i * 80),
-        child: _RunJobCard(
-          key: ValueKey<String>(run[i].orderId),
-          job: run[i],
+        delay: RiderFadeSlide.stagger(i),
+        // Per item, because a run card carries a live countdown: without this
+        // the one card whose timer ticks repaints every other card in the
+        // viewport with it.
+        child: RepaintBoundary(
+          child: _RunJobCard(
+            key: ValueKey<String>(run[i].orderId),
+            job: run[i],
+          ),
         ),
       ),
     );
@@ -371,8 +376,10 @@ class _BoardBodyState extends ConsumerState<_BoardBody>
           padding: const EdgeInsets.symmetric(vertical: ZopiqSpacing.sm),
           itemCount: offers.length,
           itemBuilder: (BuildContext context, int i) => RiderFadeSlide(
-            delay: Duration(milliseconds: i * 60),
-            child: _OfferCard(offer: offers[i]),
+            delay: RiderFadeSlide.stagger(i, step: 60),
+            // Per item: an offer card runs the 15-second exclusive ring as a
+            // countdown, so one card's tick would repaint the whole board.
+            child: RepaintBoundary(child: _OfferCard(offer: offers[i])),
           ),
         );
       },

@@ -17,6 +17,29 @@ class RiderFadeSlide extends StatefulWidget {
   final Duration duration;
   final double offsetY;
 
+  /// How many rows of a list get a staggered entrance.
+  ///
+  /// Roughly a screenful of job cards. Past this the stagger is not a nicety,
+  /// it is a delay on something the rider has already scrolled to.
+  static const int _maxStaggered = 6;
+
+  /// The entrance delay for row [index] of a list.
+  ///
+  /// **A lazily-built list must not stagger by raw index.** The job board and
+  /// the run list are `ListView.builder`s, so row 20 is not built until it is
+  /// scrolled to — and it was being built with a `20 * 80ms` delay, which this
+  /// widget spends at **opacity zero**. The rider scrolled down and found
+  /// blank space that filled in a second and a half later, every time, and
+  /// again on every stream update that rebuilt the row.
+  ///
+  /// So the stagger belongs to the *opening* of the screen, not to the row:
+  /// the first screenful cascades, and everything after it appears when it is
+  /// built, which is when the rider asked for it. The 350ms fade still runs —
+  /// that is an entrance, not a wait.
+  static Duration stagger(int index, {int step = 80}) => Duration(
+    milliseconds: index < _maxStaggered ? index * step : 0,
+  );
+
   @override
   State<RiderFadeSlide> createState() => _RiderFadeSlideState();
 }

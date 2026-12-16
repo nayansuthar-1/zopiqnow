@@ -85,7 +85,7 @@ class QueuePage extends ConsumerWidget {
                     itemCount: queue.length,
                     itemBuilder: (BuildContext context, int i) {
                       return VendorFadeSlide(
-                        delay: Duration(milliseconds: i * 60),
+                        delay: VendorFadeSlide.stagger(i),
                         child: RepaintBoundary(
                           child: OrderTicket(
                             key: ValueKey<String>(queue[i].id),
