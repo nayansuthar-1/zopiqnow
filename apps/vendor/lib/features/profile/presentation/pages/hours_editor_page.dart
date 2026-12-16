@@ -102,7 +102,9 @@ class _HoursEditorPageState extends ConsumerState<HoursEditorPage> {
         .save(hours);
     if (!mounted) return;
     if (failure == null) {
-      messenger.showSnackBar(const SnackBar(content: Text('Hours saved.')));
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Hours saved.')));
       navigator.pop();
     } else {
       setState(() {

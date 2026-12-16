@@ -72,7 +72,15 @@ class FavouritesPage extends ConsumerWidget {
           return RefreshIndicator.adaptive(
             onRefresh: () async => ref.refresh(favouritesProvider.future),
             child: ListView.builder(
-              physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+              // The same physics as Home and Gifts, which are one tap either
+              // side of this one. Those two clamp; this one bounced, so moving
+              // between the three pills changed how scrolling felt — iOS rubber
+              // band on the middle tab of an Android-first app. Whichever is
+              // right, three adjacent tabs have to agree, and two of them
+              // already did.
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: ClampingScrollPhysics(),
+              ),
               // The shell runs `extendBody`, so this list draws the full height
               // of the screen and `MediaQuery.paddingOf().bottom` says nothing
               // at all about the floating pills above it. Anything that reaches

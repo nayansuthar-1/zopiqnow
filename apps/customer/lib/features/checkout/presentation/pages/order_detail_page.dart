@@ -111,32 +111,38 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
       if (!mounted) return;
 
       if (outcome.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Nothing from this order is available right now.'),
-          ),
-        );
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('Nothing from this order is available right now.'),
+            ),
+          );
         return;
       }
       if (outcome.unavailable > 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${outcome.unavailable} item${outcome.unavailable == 1 ? '' : 's'} '
-              'from this order ${outcome.unavailable == 1 ? 'is' : 'are'} no longer '
-              'available. The rest is in your cart.',
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                '${outcome.unavailable} item${outcome.unavailable == 1 ? '' : 's'} '
+                'from this order ${outcome.unavailable == 1 ? 'is' : 'are'} no longer '
+                'available. The rest is in your cart.',
+              ),
             ),
-          ),
-        );
+          );
       }
       context.goNamed(Routes.cart);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('We couldn\'t load that menu. Please try again.'),
-          ),
-        );
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('We couldn\'t load that menu. Please try again.'),
+            ),
+          );
       }
     } finally {
       if (mounted) setState(() => _isReordering = false);
