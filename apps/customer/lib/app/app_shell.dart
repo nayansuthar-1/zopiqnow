@@ -135,6 +135,27 @@ class _AppShellState extends ConsumerState<AppShell> {
     final bool onCart =
         navigationShell.currentIndex == AppShell.cartBranchIndex;
 
+    // **The same reasoning, extended to the two routes it was never applied
+    // to.**
+    //
+    // Almost every detail screen in this app is a *top-level* route: pushing
+    // `/restaurant/:id`, `/orders`, `/account` replaces the shell outright, so
+    // the pills are simply not there. The gift shop and gift item pages are the
+    // only two that are nested *inside* a branch (`gifts/shop/:id`,
+    // `gifts/item/:id`), and they both carry their own docked bottom bar —
+    // `GiftBagBar` on the shop, and "Add to bag" on the item.
+    //
+    // So the pills were being painted over them. On the item page that is the
+    // primary call to action of the whole gift flow, covered on arrival, with
+    // the pills only moving if the customer happened to scroll far enough to
+    // hide them. It went unnoticed because these are the only two screens in
+    // the app where a shell tab and a pushed screen share the bottom of the
+    // display.
+    final bool onNestedGiftRoute =
+        GoRouterState.of(context).uri.path.startsWith('/gifts/');
+
+    final bool hasOwnBottomBar = onCart || onNestedGiftRoute;
+
     return PopScope(
       // Never pops on its own — there is nothing under the shell to pop *to*,
       // so a real pop is the app closing. `_onBack` decides when that is what
@@ -147,7 +168,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       child: Scaffold(
         extendBody: true,
         body: navigationShell,
-        bottomNavigationBar: onCart
+        bottomNavigationBar: hasOwnBottomBar
             ? null
             : _ShellNavBar(navigationShell: navigationShell),
       ),

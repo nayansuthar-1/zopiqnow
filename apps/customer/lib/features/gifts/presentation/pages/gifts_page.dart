@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zopiq_ui/zopiq_ui.dart';
 
+import 'package:zopiqnow/app/app_shell.dart';
 import 'package:zopiqnow/app/providers/bottom_nav_provider.dart';
 import 'package:zopiqnow/app/router.dart';
 import 'package:zopiqnow/features/gifts/presentation/widgets/gift_bag_bar.dart';
@@ -140,7 +141,21 @@ class _GiftsPageState extends ConsumerState<GiftsPage> {
                 );
               },
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: ZopiqSpacing.xxl)),
+            // The shell runs `extendBody`, so this view draws the full height
+            // of the screen and `MediaQuery.paddingOf().bottom` says nothing at
+            // all about the floating pills above it. Anything that reaches the
+            // bottom of a tab has to reserve that band itself — which is what
+            // `AppShell.navBarOverlay` is for, and what Home was until now the
+            // only tab to do.
+            //
+            // The 32pt that was here reserved a third of it, so the last row of
+            // gift cards sat under the pills with nothing to scroll to bring it
+            // back. `GiftBagBar` does not cover for this: it draws nothing at
+            // all until something is in the bag, which is exactly the state
+            // somebody browsing is in.
+            SliverToBoxAdapter(
+              child: SizedBox(height: AppShell.navBarOverlay(context)),
+            ),
           ],
         ),
       ),

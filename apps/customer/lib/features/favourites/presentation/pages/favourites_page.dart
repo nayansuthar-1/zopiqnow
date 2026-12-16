@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zopiq_ui/zopiq_ui.dart';
 
+import 'package:zopiqnow/app/app_shell.dart';
 import 'package:zopiqnow/app/router.dart';
 import 'package:zopiqnow/features/account/presentation/widgets/header_actions.dart';
 import 'package:zopiqnow/features/favourites/domain/repositories/favourites_repository.dart';
@@ -72,7 +73,20 @@ class FavouritesPage extends ConsumerWidget {
             onRefresh: () async => ref.refresh(favouritesProvider.future),
             child: ListView.builder(
               physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-              padding: const EdgeInsets.symmetric(vertical: ZopiqSpacing.sm),
+              // The shell runs `extendBody`, so this list draws the full height
+              // of the screen and `MediaQuery.paddingOf().bottom` says nothing
+              // at all about the floating pills above it. Anything that reaches
+              // the bottom of a tab has to reserve that band itself — which is
+              // what `AppShell.navBarOverlay` is for, and what Home was until
+              // now the only tab to do.
+              //
+              // Without it the last card's bottom 88pt sat under the pills with
+              // nothing to scroll to bring it back, worst on a short list that
+              // never scrolls far enough for the bar to hide itself.
+              padding: EdgeInsets.only(
+                top: ZopiqSpacing.sm,
+                bottom: ZopiqSpacing.sm + AppShell.navBarOverlay(context),
+              ),
               itemCount: saved.length,
               itemBuilder: (BuildContext context, int i) => RepaintBoundary(
                 // The same card the feed uses — a favourite *is* a restaurant,
