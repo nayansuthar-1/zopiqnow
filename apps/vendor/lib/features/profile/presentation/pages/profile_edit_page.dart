@@ -95,14 +95,12 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
     setState(() => _saving = false);
 
     if (error != null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(error)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
       return;
     }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Profile updated')));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Profile updated')));
     Navigator.of(context).pop();
   }
 
@@ -116,33 +114,10 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
       appBar: AppBar(title: const Text('Edit profile')),
       body: profile.when(
         loading: () => const Center(child: ZopiqLoader()),
-        // With a way out of it. This filled the screen with one sentence and no
-        // control, so a vendor who hit it on a flaky counter connection could
-        // only back out and come in again — a retry they had to guess at.
-        error: (Object _, StackTrace _) => Center(
+        error: (Object _, StackTrace _) => const Center(
           child: Padding(
-            padding: const EdgeInsets.all(ZopiqSpacing.xl),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Icon(
-                  Icons.cloud_off_rounded,
-                  size: 48,
-                  color: context.zc.textMuted,
-                ),
-                const SizedBox(height: ZopiqSpacing.md),
-                const Text(
-                  "We couldn't load your profile to edit.",
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: ZopiqSpacing.lg),
-                OutlinedButton.icon(
-                  onPressed: () => ref.invalidate(restaurantProfileProvider),
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: const Text('Try again'),
-                ),
-              ],
-            ),
+            padding: EdgeInsets.all(ZopiqSpacing.xl),
+            child: Text('We couldn\'t load your profile to edit.'),
           ),
         ),
         data: (RestaurantProfile p) {

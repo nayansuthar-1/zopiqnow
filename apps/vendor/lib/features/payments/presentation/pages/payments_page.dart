@@ -346,26 +346,12 @@ class _Line extends StatelessWidget {
     final TextTheme t = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: ZopiqSpacing.xxs),
-      // The label yields, the figure never does. Two bare `Text`s under
-      // `spaceBetween` overflow as soon as the pair is wider than the row, and
-      // on a settlement breakdown the amount is the one thing that must not be
-      // abbreviated — so it keeps its intrinsic width and the label ellipsises
-      // into what is left.
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          Expanded(
-            child: Text(
-              label,
-              style: t.bodyMedium?.copyWith(color: zc.textMuted),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const SizedBox(width: ZopiqSpacing.md),
+          Text(label, style: t.bodyMedium?.copyWith(color: zc.textMuted)),
           Text(
             formatRupees(value),
-            textAlign: TextAlign.end,
             style: t.bodyMedium?.copyWith(
               fontWeight: FontWeight.bold,
               color: muted ? zc.textMuted : zc.textStrong,

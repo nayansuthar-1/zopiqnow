@@ -135,27 +135,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     final bool onCart =
         navigationShell.currentIndex == AppShell.cartBranchIndex;
 
-    // **The same reasoning, extended to the two routes it was never applied
-    // to.**
-    //
-    // Almost every detail screen in this app is a *top-level* route: pushing
-    // `/restaurant/:id`, `/orders`, `/account` replaces the shell outright, so
-    // the pills are simply not there. The gift shop and gift item pages are the
-    // only two that are nested *inside* a branch (`gifts/shop/:id`,
-    // `gifts/item/:id`), and they both carry their own docked bottom bar —
-    // `GiftBagBar` on the shop, and "Add to bag" on the item.
-    //
-    // So the pills were being painted over them. On the item page that is the
-    // primary call to action of the whole gift flow, covered on arrival, with
-    // the pills only moving if the customer happened to scroll far enough to
-    // hide them. It went unnoticed because these are the only two screens in
-    // the app where a shell tab and a pushed screen share the bottom of the
-    // display.
-    final bool onNestedGiftRoute =
-        GoRouterState.of(context).uri.path.startsWith('/gifts/');
-
-    final bool hasOwnBottomBar = onCart || onNestedGiftRoute;
-
     return PopScope(
       // Never pops on its own — there is nothing under the shell to pop *to*,
       // so a real pop is the app closing. `_onBack` decides when that is what
@@ -168,87 +147,9 @@ class _AppShellState extends ConsumerState<AppShell> {
       child: Scaffold(
         extendBody: true,
         body: navigationShell,
-        bottomNavigationBar: hasOwnBottomBar
+        bottomNavigationBar: onCart
             ? null
             : _ShellNavBar(navigationShell: navigationShell),
-      ),
-    );
-  }
-}
-
-/// A tappable pill that actually responds to the tap.
-///
-/// The cart pill was a `GestureDetector` around a painted `Container`: it
-/// navigated, and it gave nothing back in the moment — no ripple, no
-/// highlight, nothing. On the single most-pressed control in the app that is a
-/// tap which reads as a tap that missed, and the cure for a tap that reads as
-/// missed is pressing it again.
-///
-/// **The colour is the `Material`'s and the shadow is not.** Ink paints on the
-/// nearest `Material` *ancestor*, so for a splash to be visible the Material
-/// has to be the thing painting the background — but an elevated `Material`
-/// draws a shadow of its own shape, and under Material 3 tints its own colour
-/// by that elevation. So the Material is given the colour at **elevation 0**,
-/// where it does neither, and the original `BoxShadow` is painted by a
-/// `DecoratedBox` wrapped around it. Pixel for pixel what the `Container` drew.
-///
-/// The first attempt put a transparent `Material` *over* the child in a
-/// `Stack`. That paints correctly and is wrong anyway: the `InkWell` ends up a
-/// **sibling** of the label rather than an ancestor of it, so nothing — a test,
-/// a semantics walk, `find.widgetWithText` — can tell which control the word
-/// "Cart" belongs to. A tap target that cannot be found from its own label is
-/// not a tap target, it is a coincidence of geometry.
-class _InkPill extends StatelessWidget {
-  const _InkPill({
-    required this.onTap,
-    required this.color,
-    required this.child,
-  });
-
-  final VoidCallback onTap;
-
-  /// The pill's background, painted by the `Material` so the ink lands on it.
-  final Color color;
-
-  final Widget child;
-
-  /// Matches the pill's own left-rounded shape, so the splash is clipped to the
-  /// control instead of squaring off its corners mid-press.
-  static const BorderRadius _shape = BorderRadius.only(
-    topLeft: Radius.circular(32),
-    bottomLeft: Radius.circular(32),
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        borderRadius: _shape,
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Color(0x1A000000),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: color,
-        borderRadius: _shape,
-        elevation: 0,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          // White, because the pill is brand-deep orange and the theme's own
-          // splash is a tint of that same orange — invisible on it.
-          splashColor: Colors.white.withValues(alpha: 0.18),
-          highlightColor: Colors.white.withValues(alpha: 0.08),
-          // The height is the pill's, not the caller's: both pills in this bar
-          // have to be the same height or the row reads as two controls that
-          // came from different designs, and the hide animation measures its
-          // offset against this exact number.
-          child: SizedBox(height: _ShellNavBar._pillHeight, child: child),
-        ),
       ),
     );
   }
@@ -386,17 +287,17 @@ class _ShellNavBar extends ConsumerWidget {
           bottom: 0, left: 0, right: 0,
           height: 32.0, // Reduced glow height to match new bottom gap
           child: AnimatedSlide(
-            duration: ZopiqDurations.slow,
-            curve: ZopiqCurves.standard,
+            duration: const Duration(milliseconds: 800),
+            curve: Curves.easeInOutCubic,
             offset: isVisible ? Offset.zero : const Offset(0, 1.5),
             child: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
-                  colors: <Color>[
+                  colors: [
                     glowColor,
-                    glowColor.withValues(alpha: 0.0),
+                    glowColor.withOpacity(0.0),
                   ],
                 ),
               ),
@@ -421,30 +322,15 @@ class _ShellNavBar extends ConsumerWidget {
               children: [
                 Expanded(
                   child: AnimatedSlide(
-                    duration: ZopiqDurations.slow,
-                    curve: ZopiqCurves.standard,
+                    duration: const Duration(milliseconds: 800),
+                    curve: Curves.easeInOutCubic,
                     offset: isVisible ? Offset.zero : hidden, // Slide clear of the bottom edge
-                    // The `Container` keeps its exact `BoxDecoration`, and a
-                    // *transparent* `Material` goes inside it.
-                    //
-                    // The tabs are `InkWell`s now, and ink paints on the
-                    // nearest `Material` **ancestor** — which was the
-                    // Scaffold's, underneath this pill's opaque white. Every
-                    // ripple was drawn and then hidden by the thing that was
-                    // tapped.
-                    //
-                    // Swapping the whole `Container` for a `Material` with
-                    // `elevation` is the tidier-looking fix and the wrong one:
-                    // Material's elevation shadow is not the same shape as a
-                    // 12px-blur `BoxShadow` at 10% black, and under Material 3
-                    // an elevated `Material` also tints its own colour, so the
-                    // white pill would not have stayed white. A transparent
-                    // Material *inside* the decoration paints its ink above the
-                    // background and changes not one pixel of it.
                     child: Container(
                       height: _pillHeight,
                       decoration: BoxDecoration(
-                        color: isDark ? Colors.black : Colors.white,
+                        color: Theme.of(context).brightness == Brightness.dark 
+                            ? Colors.black 
+                            : Colors.white,
                         borderRadius: BorderRadius.circular(32),
                         boxShadow: const <BoxShadow>[
                           BoxShadow(
@@ -454,42 +340,28 @@ class _ShellNavBar extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      // The splash is clipped to the pill rather than to its
-                      // square box, so one at either end of the row does not
-                      // fill in the rounded corner it started under.
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(32),
-                        child: Material(
-                          type: MaterialType.transparency,
-                          child: LayoutBuilder(
-                            builder:
-                                (
-                                  BuildContext context,
-                                  BoxConstraints constraints,
-                                ) {
-                                  final double tabWidth =
-                                      constraints.maxWidth / _tabs.length;
-                                  // No Stack and no indicator any more — the
-                                  // row is the whole bar. `currentIndex` still
-                                  // decides which tab reads as selected while
-                                  // Cart is the live branch.
-                                  return Row(
-                                    children: <Widget>[
-                                      for (int i = 0; i < _tabs.length; i++)
-                                        _buildNavItem(
-                                          context: context,
-                                          ref: ref,
-                                          index: i,
-                                          tab: _tabs[i],
-                                          width: tabWidth,
-                                          isSelected: currentIndex == i,
-                                          zc: zc,
-                                        ),
-                                    ],
-                                  );
-                                },
-                          ),
-                        ),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final double tabWidth =
+                              constraints.maxWidth / _tabs.length;
+                          // No Stack and no indicator any more — the row is the
+                          // whole bar. `leftIndex` still decides which tab reads
+                          // as selected while Cart is the live branch.
+                          return Row(
+                            children: <Widget>[
+                              for (int i = 0; i < _tabs.length; i++)
+                                _buildNavItem(
+                                  context: context,
+                                  ref: ref,
+                                  index: i,
+                                  tab: _tabs[i],
+                                  width: tabWidth,
+                                  isSelected: currentIndex == i,
+                                  zc: zc,
+                                ),
+                            ],
+                          );
+                        },
                       ),
                     ),
                   ),
@@ -497,82 +369,75 @@ class _ShellNavBar extends ConsumerWidget {
                 const SizedBox(width: ZopiqSpacing.sm),
                 // Cart Pill
                 AnimatedSlide(
-                  duration: ZopiqDurations.slow,
-                  curve: ZopiqCurves.standard,
+                  duration: const Duration(milliseconds: 800),
+                  curve: Curves.easeInOutCubic,
                   offset: isVisible ? Offset.zero : const Offset(1.5, 0), // Slide right
-                  // `Semantics` because the pill carries two different errands
-                  // behind one control and a screen reader could tell neither:
-                  // the badge is a bare numeral and "Cart"/"My Order" is the
-                  // only other word in it. The label says the count out loud.
-                  child: Semantics(
-                    container: true,
-                    button: true,
-                    label: liveOrder == null
-                        ? (itemCount == 0
-                              ? 'Cart, empty'
-                              : 'Cart, $itemCount '
-                                    '${itemCount == 1 ? 'item' : 'items'}')
-                        : 'Track my order',
-                    excludeSemantics: true,
-                    child: _InkPill(
-                      // Pushed, not a branch switch: the order lives on the
-                      // Orders stack rather than in a tab of its own, and a
-                      // shortcut that swapped branches would strand the
-                      // customer in a tab they never chose when they hit back.
-                      onTap: liveOrder == null
-                          ? () => _onTap(ref, AppShell.cartBranchIndex)
-                          : () => context.pushNamed(
-                              Routes.orderDetail,
-                              pathParameters: <String, String>{
-                                'id': liveOrder.id,
-                              },
-                            ),
-                      // The colour belongs to the pill's `Material` now, not to
-                      // a decoration here — that is what puts the ink above it.
-                      color: zc.primaryDeep,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: ZopiqSpacing.lg,
+                  child: GestureDetector(
+                    // Pushed, not a branch switch: the order lives on the
+                    // Orders stack rather than in a tab of its own, and a
+                    // shortcut that swapped branches would strand the customer
+                    // in a tab they never chose when they hit back.
+                    onTap: liveOrder == null
+                        ? () => _onTap(ref, AppShell.cartBranchIndex)
+                        : () => context.pushNamed(
+                            Routes.orderDetail,
+                            pathParameters: <String, String>{
+                              'id': liveOrder.id,
+                            },
+                          ),
+                    child: Container(
+                      height: _pillHeight,
+                      padding: const EdgeInsets.symmetric(horizontal: ZopiqSpacing.lg),
+                      decoration: BoxDecoration(
+                        color: zc.primaryDeep,
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(32),
+                          bottomLeft: Radius.circular(32),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            if (itemCount > 0) ...<Widget>[
-                              Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Text(
-                                  '$itemCount',
-                                  style: Theme.of(context).textTheme.labelSmall
-                                      ?.copyWith(
-                                        color: zc.primaryDeep,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                        boxShadow: const <BoxShadow>[
+                          BoxShadow(
+                            color: Color(0x1A000000),
+                            blurRadius: 12,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (itemCount > 0) ...[
+                            Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                '$itemCount',
+                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  color: zc.primaryDeep,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              const SizedBox(width: ZopiqSpacing.sm),
-                            ],
-                            Text(
-                              liveOrder == null ? 'Cart' : 'My Order',
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
                             ),
-                            const SizedBox(width: ZopiqSpacing.xs),
-                            Icon(
-                              liveOrder == null
-                                  ? Icons.shopping_cart_outlined
-                                  : Icons.receipt_long_outlined,
-                              color: Colors.white,
-                              size: 20,
-                            ),
+                            const SizedBox(width: ZopiqSpacing.sm),
                           ],
-                        ),
+                          Text(
+                            liveOrder == null ? 'Cart' : 'My Order',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(width: ZopiqSpacing.xs),
+                          Icon(
+                            liveOrder == null
+                                ? Icons.shopping_cart_outlined
+                                : Icons.receipt_long_outlined,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -598,65 +463,40 @@ class _ShellNavBar extends ConsumerWidget {
     // is drawn behind either state.
     final Color colour = isSelected ? tab.colour : zc.textMuted;
 
-    // An `InkWell`, not the `GestureDetector` this was: the primary navigation
-    // of the app was the one set of controls with no touch feedback at all. A
-    // tap that changes a whole branch and gives nothing back in the moment
-    // reads as a tap that missed, which is why people press it twice.
-    //
-    // And wrapped in `Semantics` with `button` and `selected`, because
-    // `GestureDetector` publishes neither. TalkBack read these as three loose
-    // words — "Delivery", "Gifts", "Collection" — with no way to tell they were
-    // tappable or which one was showing.
-    return Semantics(
-      container: true,
-      button: true,
-      selected: isSelected,
-      label: tab.title,
-      // No `borderRadius` of its own: the splash fills the tab's full width and
-      // the pill's `Clip.antiAlias` rounds whichever end of the row it reaches.
-      // A radius here would have drawn a stadium inside each third of the bar.
-      child: InkWell(
-        onTap: () => _onTap(ref, index),
-        child: SizedBox(
-          width: width,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              // The colour crossfades rather than snapping, which is the only
-              // animation left in the row now that the sliding block is gone.
-              // `base` (200ms) is short enough to feel like a tap response
-              // instead of a transition.
-              AnimatedSwitcher(
-                duration: ZopiqDurations.base,
-                child: Icon(
-                  isSelected ? tab.activeIcon : tab.icon,
-                  // Keyed so the switcher sees the filled and outlined icons as
-                  // different children; without it the swap is silent and the
-                  // crossfade never runs.
-                  key: ValueKey<bool>(isSelected),
-                  color: colour,
-                  size: 24,
-                ),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _onTap(ref, index),
+      child: SizedBox(
+        width: width,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            // The colour crossfades rather than snapping, which is the only
+            // animation left in the row now that the sliding block is gone. 180ms
+            // is short enough to feel like a tap response instead of a transition.
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              child: Icon(
+                isSelected ? tab.activeIcon : tab.icon,
+                // Keyed so the switcher sees the filled and outlined icons as
+                // different children; without it the swap is silent and the
+                // crossfade never runs.
+                key: ValueKey<bool>(isSelected),
+                color: colour,
+                size: 24,
               ),
-              const SizedBox(height: 2),
-              // Excluded from semantics: the `Semantics` wrapper above already
-              // publishes this title as the control's label, and leaving the
-              // `Text` visible to the tree made TalkBack say it twice.
-              ExcludeSemantics(
-                child: Text(
-                  tab.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: colour,
-                    fontWeight: isSelected
-                        ? FontWeight.w700
-                        : FontWeight.w500,
-                  ),
-                ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              tab.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: colour,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

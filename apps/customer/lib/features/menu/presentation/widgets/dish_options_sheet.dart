@@ -173,17 +173,9 @@ class _GroupSection extends StatelessWidget {
         const SizedBox(height: ZopiqSpacing.sm),
         Row(
           children: <Widget>[
-            // The group's name is typed by the restaurant — "Choose your crust
-            // thickness" is an ordinary thing for it to say — and "Required"
-            // sits beside it. The name gives; the rule does not, because a
-            // half-shown "Requir…" is worse than a shortened dish option.
-            Flexible(
-              child: Text(
-                group.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-              ),
+            Text(
+              group.name,
+              style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(width: ZopiqSpacing.sm),
             Text(

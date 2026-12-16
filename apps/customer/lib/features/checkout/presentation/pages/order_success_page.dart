@@ -213,18 +213,11 @@ class _EtaBadge extends StatelessWidget {
         children: <Widget>[
           Icon(Icons.delivery_dining_rounded, color: zc.primary, size: 22),
           const SizedBox(width: ZopiqSpacing.sm),
-          // `MainAxisSize.min` sizes the pill to its contents and then nothing
-          // stops it: "Arriving in about 45 min" at titleSmall/w700, plus the
-          // icon and the pill's own padding, is already the full width of a
-          // 320dp screen inside the page gutters.
-          Flexible(
-            child: Text(
-              'Arriving in about $minutes min',
-              maxLines: 2,
-              style: t.titleSmall?.copyWith(
-                color: zc.primary,
-                fontWeight: FontWeight.w700,
-              ),
+          Text(
+            'Arriving in about $minutes min',
+            style: t.titleSmall?.copyWith(
+              color: zc.primary,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

@@ -546,7 +546,6 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
           suffixIcon: _controller.text.isEmpty
               ? null
               : IconButton(
-                  tooltip: 'Clear search',
                   icon: const Icon(Icons.close_rounded, size: 18),
                   onPressed: () {
                     _controller.clear();

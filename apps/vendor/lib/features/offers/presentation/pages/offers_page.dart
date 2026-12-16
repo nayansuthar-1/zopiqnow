@@ -436,7 +436,6 @@ class _OfferSheetState extends State<_OfferSheet> {
 
             TextField(
               controller: _code,
-              textInputAction: TextInputAction.next,
               enabled: widget.existing == null,
               textCapitalization: TextCapitalization.characters,
               decoration: InputDecoration(
@@ -468,7 +467,6 @@ class _OfferSheetState extends State<_OfferSheet> {
                 Expanded(
                   child: TextField(
                     controller: _amount,
-                    textInputAction: TextInputAction.next,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: _isFlat ? 'Rupees off' : 'Percent off',
@@ -481,7 +479,6 @@ class _OfferSheetState extends State<_OfferSheet> {
                   Expanded(
                     child: TextField(
                       controller: _cap,
-                      textInputAction: TextInputAction.next,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
                         labelText: 'Up to ₹',
@@ -496,7 +493,6 @@ class _OfferSheetState extends State<_OfferSheet> {
 
             TextField(
               controller: _min,
-              textInputAction: TextInputAction.done,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 labelText: 'Minimum order value (optional)',

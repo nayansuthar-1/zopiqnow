@@ -18,28 +18,6 @@ class VendorFadeSlide extends StatefulWidget {
   final Duration duration;
   final double offsetY;
 
-  /// How many rows of a list get a staggered entrance. Roughly a screenful of
-  /// tickets.
-  static const int _maxStaggered = 6;
-
-  /// The entrance delay for row [index] of a list.
-  ///
-  /// **A lazily-built list must not stagger by raw index.** The queue is a
-  /// `ListView.builder`, so ticket 15 is not built until it is scrolled to —
-  /// and it was being built with a `15 * 60ms` delay, which this widget spends
-  /// at **opacity zero**. During a rush, a kitchen scrolling its own queue
-  /// found blank space where the next ticket should be, for most of a second,
-  /// and again on every stream update that rebuilt the row. On the one screen
-  /// this app exists for.
-  ///
-  /// So the stagger belongs to the *opening* of the screen, not to the row:
-  /// the first screenful cascades, and everything after it appears when it is
-  /// built, which is when the cook asked for it. The 350ms fade still runs —
-  /// that is an entrance, not a wait.
-  static Duration stagger(int index, {int step = 60}) => Duration(
-    milliseconds: index < _maxStaggered ? index * step : 0,
-  );
-
   @override
   State<VendorFadeSlide> createState() => _VendorFadeSlideState();
 }
@@ -78,21 +56,8 @@ class _VendorFadeSlideState extends State<VendorFadeSlide>
     super.dispose();
   }
 
-  /// Reduce-motion: show the ticket, do not stage it.
-  ///
-  /// `StoreStatusBanner`'s breathing dot already honours this setting and so
-  /// does `ZopiqReveal`, which this widget is a copy of — the check is the part
-  /// that did not come along. It matters here because this widget starts its
-  /// child at **opacity zero** and waits, so a cook who has asked the system to
-  /// stop animating still had every ticket fade and slide onto the queue.
-  ///
-  /// Returning the child outright, rather than running the animation quickly,
-  /// is the rule `ZopiqReveal` states: "an entrance the user asked not to see
-  /// should not be shown quickly."
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
-
     return FadeTransition(
       opacity: _fade,
       child: SlideTransition(position: _slide, child: widget.child),

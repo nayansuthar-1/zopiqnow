@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -42,10 +40,7 @@ class ProfilePage extends ConsumerWidget {
         ) ??
         false;
     if (ok) {
-      // Fire-and-forget on purpose: the router's auth redirect is what takes the
-      // rider off this screen, and it fires on the state change rather than on
-      // this future. Awaiting it would only hold a dialog already dismissed.
-      unawaited(ref.read(riderAuthControllerProvider.notifier).signOut());
+      ref.read(riderAuthControllerProvider.notifier).signOut();
     }
   }
 

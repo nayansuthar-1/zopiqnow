@@ -30,7 +30,7 @@ class _GiftItemCardState extends State<GiftItemCard> {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     final int originalMrp = (widget.item.price * 1.25).round();
-    const int discountPct = 20;
+    final int discountPct = 20;
 
     return Container(
       decoration: BoxDecoration(
@@ -256,21 +256,12 @@ class _GiftItemCardState extends State<GiftItemCard> {
                                           ),
                                         ),
                                         const SizedBox(width: 3),
-                                        // The struck MRP gives before the live
-                                        // price does — this is a fixed-width
-                                        // rail card and a four-figure gift
-                                        // leaves the pair wider than the tile.
-                                        Flexible(
-                                          child: Text(
-                                            '₹$originalMrp',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: t.bodySmall?.copyWith(
-                                              color: zc.textMuted,
-                                              decoration:
-                                                  TextDecoration.lineThrough,
-                                              fontSize: 10,
-                                            ),
+                                        Text(
+                                          '₹$originalMrp',
+                                          style: t.bodySmall?.copyWith(
+                                            color: zc.textMuted,
+                                            decoration: TextDecoration.lineThrough,
+                                            fontSize: 10,
                                           ),
                                         ),
                                       ],

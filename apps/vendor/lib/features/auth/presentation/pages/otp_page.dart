@@ -84,8 +84,6 @@ class _OtpPageState extends ConsumerState<OtpPage> {
                 controller: _code,
                 autofocus: true,
                 keyboardType: TextInputType.number,
-                autocorrect: false,
-                autofillHints: const <String>[AutofillHints.oneTimeCode],
                 inputFormatters: <TextInputFormatter>[
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(6),
@@ -94,7 +92,6 @@ class _OtpPageState extends ConsumerState<OtpPage> {
                   labelText: '6-digit code',
                   errorText: _error,
                 ),
-                textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _verify(),
               ),
               const SizedBox(height: ZopiqSpacing.lg),

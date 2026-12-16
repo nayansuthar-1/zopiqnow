@@ -110,7 +110,6 @@ class _DeliveryPhoneSheetState extends ConsumerState<DeliveryPhoneSheet> {
               FilteringTextInputFormatter.digitsOnly,
             ],
             onChanged: (_) => setState(() => _error = null),
-            textInputAction: TextInputAction.done,
             onSubmitted: (_) => _save(),
             decoration: InputDecoration(
               prefixText: '+91  ',

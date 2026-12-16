@@ -311,7 +311,6 @@ class _RenameDialogState extends State<_RenameDialog> {
         autofocus: true,
         textCapitalization: TextCapitalization.words,
         decoration: InputDecoration(labelText: 'Section name', errorText: _error),
-        textInputAction: TextInputAction.done,
         onSubmitted: (_) => _submit(),
       ),
       actions: <Widget>[

@@ -111,38 +111,32 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
       if (!mounted) return;
 
       if (outcome.isEmpty) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(
-              content: Text('Nothing from this order is available right now.'),
-            ),
-          );
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Nothing from this order is available right now.'),
+          ),
+        );
         return;
       }
       if (outcome.unavailable > 0) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                '${outcome.unavailable} item${outcome.unavailable == 1 ? '' : 's'} '
-                'from this order ${outcome.unavailable == 1 ? 'is' : 'are'} no longer '
-                'available. The rest is in your cart.',
-              ),
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${outcome.unavailable} item${outcome.unavailable == 1 ? '' : 's'} '
+              'from this order ${outcome.unavailable == 1 ? 'is' : 'are'} no longer '
+              'available. The rest is in your cart.',
             ),
-          );
+          ),
+        );
       }
       context.goNamed(Routes.cart);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(
-              content: Text('We couldn\'t load that menu. Please try again.'),
-            ),
-          );
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('We couldn\'t load that menu. Please try again.'),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isReordering = false);
@@ -438,29 +432,19 @@ class _OrderBodyState extends ConsumerState<_OrderBody> {
           const SizedBox(height: 12),
           Divider(height: 1, thickness: 1, color: isDark ? Colors.white12 : const Color(0xFFEEEEEE)),
           const SizedBox(height: 12),
-          // "Grand Total Paid" at 16/w800 against a five-figure sum at 20/w900
-          // is most of a 320dp screen before the text scale is touched. The
-          // total keeps its width — it is the single number this whole screen
-          // exists to state — and the words give.
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Expanded(
-                child: Text(
-                  isOpen ? 'To pay' : 'Grand Total Paid',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                    color: isDark ? Colors.white : const Color(0xFF111111),
-                  ),
+              Text(
+                isOpen ? 'To pay' : 'Grand Total Paid',
+                style: t.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
+                  color: isDark ? Colors.white : const Color(0xFF111111),
                 ),
               ),
-              const SizedBox(width: ZopiqSpacing.md),
               Text(
                 '₹${order.total}',
-                maxLines: 1,
                 style: t.titleLarge?.copyWith(
                   fontWeight: FontWeight.w900,
                   fontSize: 20,
@@ -786,27 +770,18 @@ class _FlatBillRow extends StatelessWidget {
     final TextTheme t = Theme.of(context).textTheme;
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // The label yields, the figure never does. Bill lines are written
-    // server-side and grow — "Delivery partner fee (night)" is already a long
-    // way past what fits beside an amount.
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: t.bodyMedium?.copyWith(
-              color: isDark ? Colors.white70 : const Color(0xFF666666),
-              fontSize: 13.5,
-            ),
+        Text(
+          label,
+          style: t.bodyMedium?.copyWith(
+            color: isDark ? Colors.white70 : const Color(0xFF666666),
+            fontSize: 13.5,
           ),
         ),
-        const SizedBox(width: ZopiqSpacing.md),
         Text(
           value,
-          textAlign: TextAlign.end,
           style: t.bodyMedium?.copyWith(
             fontWeight: FontWeight.w700,
             fontSize: 13.5,

@@ -36,13 +36,6 @@ class VendorApp extends ConsumerWidget {
       // app has actually been built and tested in.
       themeMode: ThemeMode.light,
       routerConfig: ref.watch(routerProvider),
-      // Above every routed screen and every sheet they push — the queue's
-      // tickets are the densest layout in the three apps and the first thing
-      // an unclamped OS font size breaks. See [ZopiqTextScale.wrap].
-      builder: (BuildContext context, Widget? child) => ZopiqTextScale.wrap(
-        context,
-        child ?? const SizedBox.shrink(),
-      ),
     );
   }
 }

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zopiq_ui/zopiq_ui.dart';
 
-import 'package:zopiqnow/app/app_shell.dart';
 import 'package:zopiqnow/app/providers/bottom_nav_provider.dart';
 import 'package:zopiqnow/app/router.dart';
 import 'package:zopiqnow/features/gifts/presentation/widgets/gift_bag_bar.dart';
@@ -141,21 +140,7 @@ class _GiftsPageState extends ConsumerState<GiftsPage> {
                 );
               },
             ),
-            // The shell runs `extendBody`, so this view draws the full height
-            // of the screen and `MediaQuery.paddingOf().bottom` says nothing at
-            // all about the floating pills above it. Anything that reaches the
-            // bottom of a tab has to reserve that band itself — which is what
-            // `AppShell.navBarOverlay` is for, and what Home was until now the
-            // only tab to do.
-            //
-            // The 32pt that was here reserved a third of it, so the last row of
-            // gift cards sat under the pills with nothing to scroll to bring it
-            // back. `GiftBagBar` does not cover for this: it draws nothing at
-            // all until something is in the bag, which is exactly the state
-            // somebody browsing is in.
-            SliverToBoxAdapter(
-              child: SizedBox(height: AppShell.navBarOverlay(context)),
-            ),
+            const SliverToBoxAdapter(child: SizedBox(height: ZopiqSpacing.xxl)),
           ],
         ),
       ),
@@ -169,6 +154,7 @@ class _GiftsAppBar extends StatelessWidget {
   const _GiftsAppBar();
 
   static const Color _blinkitGreen = Color(0xFF0C831F);
+  static const Color _blinkitYellow = Color(0xFFF7C400);
 
   @override
   Widget build(BuildContext context) {
@@ -393,7 +379,6 @@ class _HeroGiftBanner extends StatelessWidget {
                 ),
                 suffixIcon: searchController.text.isNotEmpty
                     ? IconButton(
-                        tooltip: 'Clear search',
                         icon: const Icon(Icons.clear_rounded, size: 18),
                         onPressed: () {
                           searchController.clear();

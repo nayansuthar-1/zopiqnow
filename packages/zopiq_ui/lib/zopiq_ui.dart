@@ -16,7 +16,6 @@ export 'src/tokens/zopiq_durations.dart';
 
 // Theme
 export 'src/theme/zopiq_colors.dart';
-export 'src/theme/zopiq_text_scale.dart';
 export 'src/theme/zopiq_theme.dart';
 
 // Components

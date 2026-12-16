@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zopiq_ui/zopiq_ui.dart';
@@ -19,29 +17,6 @@ class RiderFadeSlide extends StatefulWidget {
   final Duration duration;
   final double offsetY;
 
-  /// How many rows of a list get a staggered entrance.
-  ///
-  /// Roughly a screenful of job cards. Past this the stagger is not a nicety,
-  /// it is a delay on something the rider has already scrolled to.
-  static const int _maxStaggered = 6;
-
-  /// The entrance delay for row [index] of a list.
-  ///
-  /// **A lazily-built list must not stagger by raw index.** The job board and
-  /// the run list are `ListView.builder`s, so row 20 is not built until it is
-  /// scrolled to — and it was being built with a `20 * 80ms` delay, which this
-  /// widget spends at **opacity zero**. The rider scrolled down and found
-  /// blank space that filled in a second and a half later, every time, and
-  /// again on every stream update that rebuilt the row.
-  ///
-  /// So the stagger belongs to the *opening* of the screen, not to the row:
-  /// the first screenful cascades, and everything after it appears when it is
-  /// built, which is when the rider asked for it. The 350ms fade still runs —
-  /// that is an entrance, not a wait.
-  static Duration stagger(int index, {int step = 80}) => Duration(
-    milliseconds: index < _maxStaggered ? index * step : 0,
-  );
-
   @override
   State<RiderFadeSlide> createState() => _RiderFadeSlideState();
 }
@@ -51,7 +26,6 @@ class _RiderFadeSlideState extends State<RiderFadeSlide>
   late final AnimationController _controller;
   late final Animation<double> _fade;
   late final Animation<Offset> _slide;
-  Timer? _startTimer;
 
   @override
   void initState() {
@@ -67,38 +41,20 @@ class _RiderFadeSlideState extends State<RiderFadeSlide>
     if (widget.delay == Duration.zero) {
       _controller.forward();
     } else {
-      // Held so dispose can cancel it, which is what the vendor's twin already
-      // does and this one did not. A `Future.delayed` cannot be cancelled: the
-      // `mounted` check stopped it *acting* on a disposed tree, but the timer
-      // itself outlived it and fired anyway. In a list that scrolls, that is
-      // one pending timer per row that has gone out of view.
-      _startTimer = Timer(widget.delay, _controller.forward);
+      Future<void>.delayed(widget.delay, () {
+        if (mounted) _controller.forward();
+      });
     }
   }
 
   @override
   void dispose() {
-    _startTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
-  /// Reduce-motion: show the row, do not stage it.
-  ///
-  /// `RiderPulseBadge` below already honours this setting and so does
-  /// `ZopiqReveal`, which this widget is a copy of — the check is the part that
-  /// did not come along. It matters more here than almost anywhere else,
-  /// because this widget starts its child at **opacity zero** and waits: a
-  /// rider who has asked the system to stop animating still had every card on
-  /// every screen fade and slide into place.
-  ///
-  /// Returning the child outright, rather than running the animation quickly,
-  /// is the rule `ZopiqReveal` states: "an entrance the user asked not to see
-  /// should not be shown quickly."
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
-
     return FadeTransition(
       opacity: _fade,
       child: SlideTransition(position: _slide, child: widget.child),

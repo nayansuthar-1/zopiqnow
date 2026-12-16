@@ -57,20 +57,15 @@ class CheckoutPage extends ConsumerWidget {
     }
   }
 
-  /// Clears whatever is showing first, like every other message in this app.
-  ///
-  /// Snackbars queue. Two failed attempts at placing an order used to mean two
-  /// identical bars, so dismissing the first revealed the second and read as a
-  /// second failure — on the checkout screen, where somebody is already
-  /// worried about whether their money moved.
   void _showFailure(BuildContext context, String message) =>
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ZopiqColors zc = context.zc;
+    final TextTheme t = Theme.of(context).textTheme;
     final Cart cart = ref.watch(cartProvider);
 
     if (cart.isEmpty) {
@@ -556,19 +551,11 @@ class _OfferChip extends StatelessWidget {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      // The code is the thing being offered and keeps its
-                      // width; the "only here" qualifier beside it is the part
-                      // that gives, since a coupon code is typed by whoever
-                      // created the campaign and has no length anybody checks.
-                      Flexible(
-                        child: Text(
-                          offer.code,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: t.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.4,
-                          ),
+                      Text(
+                        offer.code,
+                        style: t.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.4,
                         ),
                       ),
                       if (offer.isExclusive) ...<Widget>[

@@ -16,6 +16,8 @@ class GiftShopCard extends StatelessWidget {
   /// Fixed width so the rail scrolls horizontally smoothly.
   static const double cardWidth = 240;
 
+  static const Color _blinkitGreen = Color(0xFF0C831F);
+
   @override
   Widget build(BuildContext context) {
     final ZopiqColors zc = context.zc;
@@ -168,19 +170,13 @@ class GiftShopCard extends StatelessWidget {
   }
 }
 
-/// The green the rating pill is painted in.
-///
-/// One file-level constant, not one private static per class: this file carried
-/// the same hex twice, in `GiftShopCard` and in `_RatingPill`, and only the
-/// second was ever read — so the analyzer reported a dead field while the live
-/// one sat two hundred lines away looking identical.
-const Color _blinkitGreen = Color(0xFF0C831F);
-
 /// Blinkit signature green rating pill.
 class _RatingPill extends StatelessWidget {
   const _RatingPill({required this.rating});
 
   final double rating;
+
+  static const Color _blinkitGreen = Color(0xFF0C831F);
 
   @override
   Widget build(BuildContext context) {

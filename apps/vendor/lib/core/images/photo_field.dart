@@ -38,9 +38,7 @@ class _PhotoFieldState extends ConsumerState<PhotoField> {
       final String? url = await ref.read(imageUploaderProvider).pickAndUpload();
       if (url != null) widget.onChanged(url);
     } on ImageUploadFailure catch (e) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(e.message)));
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) setState(() => _uploading = false);
     }

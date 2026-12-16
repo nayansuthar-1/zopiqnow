@@ -10,6 +10,9 @@ class CategoryArt extends StatelessWidget {
   final FoodCategory category;
   final double size;
 
+  /// Inset of the artwork inside the disc, as a fraction of [size].
+  static const double _insetFactor = 0.14;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);

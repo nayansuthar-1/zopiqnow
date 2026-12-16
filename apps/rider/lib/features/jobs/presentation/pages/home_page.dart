@@ -243,7 +243,7 @@ class _RunBoardSwitch extends StatelessWidget {
             selectedBackgroundColor: zc.primary,
             selectedForegroundColor: Colors.white,
             side: BorderSide.none,
-            shape: const RoundedRectangleBorder(borderRadius: ZopiqRadii.rPill),
+            shape: RoundedRectangleBorder(borderRadius: ZopiqRadii.rPill),
           ),
           segments: <ButtonSegment<bool>>[
             ButtonSegment<bool>(
@@ -281,15 +281,10 @@ class _RunBody extends StatelessWidget {
       padding: const EdgeInsets.all(ZopiqSpacing.pageGutter),
       itemCount: run.length,
       itemBuilder: (BuildContext context, int i) => RiderFadeSlide(
-        delay: RiderFadeSlide.stagger(i),
-        // Per item, because a run card carries a live countdown: without this
-        // the one card whose timer ticks repaints every other card in the
-        // viewport with it.
-        child: RepaintBoundary(
-          child: _RunJobCard(
-            key: ValueKey<String>(run[i].orderId),
-            job: run[i],
-          ),
+        delay: Duration(milliseconds: i * 80),
+        child: _RunJobCard(
+          key: ValueKey<String>(run[i].orderId),
+          job: run[i],
         ),
       ),
     );
@@ -376,10 +371,8 @@ class _BoardBodyState extends ConsumerState<_BoardBody>
           padding: const EdgeInsets.symmetric(vertical: ZopiqSpacing.sm),
           itemCount: offers.length,
           itemBuilder: (BuildContext context, int i) => RiderFadeSlide(
-            delay: RiderFadeSlide.stagger(i, step: 60),
-            // Per item: an offer card runs the 15-second exclusive ring as a
-            // countdown, so one card's tick would repaint the whole board.
-            child: RepaintBoundary(child: _OfferCard(offer: offers[i])),
+            delay: Duration(milliseconds: i * 60),
+            child: _OfferCard(offer: offers[i]),
           ),
         );
       },
@@ -996,7 +989,7 @@ class _RunJobCardState extends ConsumerState<_RunJobCard> {
                     onPressed: _navigate,
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: const RoundedRectangleBorder(
+                      shape: RoundedRectangleBorder(
                         borderRadius: ZopiqRadii.rMd,
                       ),
                     ),
@@ -1019,7 +1012,7 @@ class _RunJobCardState extends ConsumerState<_RunJobCard> {
                     onPressed: job.targetPhone == null ? null : _call,
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: const RoundedRectangleBorder(
+                      shape: RoundedRectangleBorder(
                         borderRadius: ZopiqRadii.rMd,
                       ),
                     ),
@@ -1049,7 +1042,7 @@ class _RunJobCardState extends ConsumerState<_RunJobCard> {
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   minimumSize: const Size.fromHeight(0),
-                  shape: const RoundedRectangleBorder(borderRadius: ZopiqRadii.rMd),
+                  shape: RoundedRectangleBorder(borderRadius: ZopiqRadii.rMd),
                 ),
                 icon: Icon(
                   Icons.chat_bubble_outline_rounded,

@@ -344,7 +344,6 @@ class _EmailPageState extends ConsumerState<EmailPage> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Close',
           icon: const Icon(Icons.close),
           onPressed: widget.onCancel,
         ),
@@ -394,7 +393,6 @@ class _EmailPageState extends ConsumerState<EmailPage> {
                     FilteringTextInputFormatter.digitsOnly,
                   ],
                   onChanged: (_) => setState(() => _phoneError = null),
-                  textInputAction: TextInputAction.next,
                   onSubmitted: (_) => _submitPhone(),
                   decoration: InputDecoration(
                     hintText: '98765 43210',
@@ -449,7 +447,6 @@ class _EmailPageState extends ConsumerState<EmailPage> {
                 autocorrect: false,
                 autofillHints: const <String>[AutofillHints.email],
                 onChanged: (_) => setState(() => _error = null),
-                textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
                   hintText: 'you@example.com',

@@ -90,16 +90,8 @@ class EarningsPage extends ConsumerWidget {
                       )
                     else
                       ...done.asMap().entries.map(
-                            // Capped like the board's. This list is built
-                            // eagerly rather than lazily, so nothing here was
-                            // hidden behind its own delay — but a rider with
-                            // forty deliveries in the period was still watching
-                            // the last of them cascade in for two seconds.
                             (MapEntry<int, Job> entry) => RiderFadeSlide(
-                              delay: RiderFadeSlide.stagger(
-                                entry.key,
-                                step: 50,
-                              ),
+                              delay: Duration(milliseconds: entry.key * 50),
                               child: _DoneJobCard(job: entry.value),
                             ),
                           ),

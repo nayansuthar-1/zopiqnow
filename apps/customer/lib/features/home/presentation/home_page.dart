@@ -448,7 +448,7 @@ class _RestaurantCountHeader extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.1,
                   ),
@@ -456,7 +456,7 @@ class _RestaurantCountHeader extends ConsumerWidget {
           );
         },
         loading: () => const SizedBox.shrink(),
-        error: (Object _, StackTrace _) => const SizedBox.shrink(),
+        error: (_, __) => const SizedBox.shrink(),
       ),
     );
   }

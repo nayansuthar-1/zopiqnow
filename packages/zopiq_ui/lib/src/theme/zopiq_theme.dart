@@ -229,34 +229,6 @@ abstract final class ZopiqTheme {
           borderRadius: ZopiqRadii.rMd,
           borderSide: BorderSide(color: zc.primary, width: 1.5),
         ),
-        // A field that failed validation has to *look* failed.
-        //
-        // `InputDecorator` falls back to `border` when no `errorBorder` is
-        // given, and `border` here is deliberately `BorderSide.none` — these
-        // are filled fields, not outlined ones. The result was a rejected
-        // field that drew exactly like an accepted one, with the refusal
-        // stated only in the small red line underneath it. On the vendor
-        // profile form — the one place validators actually run — the field a
-        // vendor had to go back and fix was the one thing on screen not
-        // marked.
-        //
-        // So the error states are stated rather than inherited, in the same
-        // colour the scheme already uses for `error`, and at the focused
-        // border's weight so a field does not change thickness when it is
-        // tapped into to be corrected.
-        errorBorder: OutlineInputBorder(
-          borderRadius: ZopiqRadii.rMd,
-          borderSide: BorderSide(color: zc.nonVeg, width: 1.5),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: ZopiqRadii.rMd,
-          borderSide: BorderSide(color: zc.nonVeg, width: 1.5),
-        ),
-        errorStyle: textTheme.bodySmall?.copyWith(color: zc.nonVeg),
-        // Two lines, because a validator's sentence says *why* and the honest
-        // ones do not fit on one. Clipped to one line, the message ended
-        // mid-reason and the field became a puzzle.
-        errorMaxLines: 2,
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: surface,

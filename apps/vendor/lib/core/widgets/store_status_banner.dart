@@ -34,9 +34,7 @@ class StoreStatusBanner extends ConsumerWidget {
         .read(vendorAuthControllerProvider.notifier)
         .setAcceptingOrders(open, reason: reason);
     if (error != null) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(error)));
+      messenger.showSnackBar(SnackBar(content: Text(error)));
     }
   }
 

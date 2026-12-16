@@ -218,7 +218,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                         ),
                       ],
                     ),
-                    child: const Center(
+                    child: Center(
                       child: RiderSvgIcon(
                         type: RiderSvgType.deliveryBike,
                         size: 40,
@@ -267,7 +267,6 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,
                         autocorrect: false,
-                        autofillHints: const <String>[AutofillHints.email],
                         style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                         decoration: InputDecoration(
                           hintText: 'rider@zopiqnow.com',
@@ -276,11 +275,10 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                             color: zc.textMuted,
                           ),
                           errorText: _error,
-                          border: const OutlineInputBorder(
+                          border: OutlineInputBorder(
                             borderRadius: ZopiqRadii.rMd,
                           ),
                         ),
-                        textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _send(),
                       ),
                       const SizedBox(height: ZopiqSpacing.md),

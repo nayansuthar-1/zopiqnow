@@ -281,7 +281,6 @@ class _DishEditorState extends ConsumerState<_DishEditor> {
 
             TextField(
               controller: _name,
-              textInputAction: TextInputAction.next,
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(labelText: 'Dish name'),
             ),
@@ -303,7 +302,6 @@ class _DishEditorState extends ConsumerState<_DishEditor> {
                 Expanded(
                   child: TextField(
                     controller: _price,
-                    textInputAction: TextInputAction.next,
                     keyboardType: TextInputType.number,
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.digitsOnly,
@@ -321,7 +319,6 @@ class _DishEditorState extends ConsumerState<_DishEditor> {
                 Expanded(
                   child: TextField(
                     controller: _originalPrice,
-                    textInputAction: TextInputAction.next,
                     keyboardType: TextInputType.number,
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.digitsOnly,
@@ -353,7 +350,6 @@ class _DishEditorState extends ConsumerState<_DishEditor> {
                 Expanded(
                   child: TextField(
                     controller: _category,
-                    textInputAction: TextInputAction.next,
                     textCapitalization: TextCapitalization.words,
                     decoration: const InputDecoration(labelText: 'Section'),
                   ),
@@ -362,7 +358,6 @@ class _DishEditorState extends ConsumerState<_DishEditor> {
                 Expanded(
                   child: TextField(
                     controller: _prepMinutes,
-                    textInputAction: TextInputAction.done,
                     keyboardType: TextInputType.number,
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.digitsOnly,

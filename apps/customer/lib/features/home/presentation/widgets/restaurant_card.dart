@@ -129,23 +129,11 @@ class RestaurantCard extends StatelessWidget {
                           color: zc.textMuted,
                         ),
                         const SizedBox(width: ZopiqSpacing.xs),
-                        // Flexible, not bare: the ETA band and the distance are
-                        // both computed, and a wide band ("45-50 mins") beside
-                        // a two-digit distance on a narrow phone is already
-                        // close to the row's width before the text scale is
-                        // touched. The ETA is the one that gives — it has the
-                        // more predictable shape — and the distance keeps its
-                        // intrinsic width because a truncated "12.…km" says
-                        // nothing.
-                        Flexible(
-                          child: Text(
-                            // Kitchen time plus the ride, not the kitchen's
-                            // number on its own — see Restaurant.deliveryEta.
-                            restaurant.deliveryEta.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: t.bodyMedium?.copyWith(color: zc.textMuted),
-                          ),
+                        Text(
+                          // Kitchen time plus the ride, not the kitchen's
+                          // number on its own — see Restaurant.deliveryEta.
+                          restaurant.deliveryEta.label,
+                          style: t.bodyMedium?.copyWith(color: zc.textMuted),
                         ),
                         // Omitted entirely when we cannot measure it, rather
                         // than shown as 0.0 km — see Restaurant.distanceKm.
@@ -153,7 +141,6 @@ class RestaurantCard extends StatelessWidget {
                           _Separator(color: zc.textMuted),
                           Text(
                             '${restaurant.distanceKm!.toStringAsFixed(1)} km',
-                            maxLines: 1,
                             style: t.bodyMedium?.copyWith(color: zc.textMuted),
                           ),
                         ],
@@ -408,39 +395,26 @@ class _CardImageState extends State<_CardImage> {
             ),
 
             // ─── Cuisine · Price overlay (top-left) ───
-            //
-            // `right` is given as well as `left` so the badge is *bounded*.
-            // A `Positioned` pinned on one side only is laid out with
-            // unbounded width, and the cuisine is a string a vendor types —
-            // "North Indian & Mughlai" ran under the favourite heart and off
-            // the card. The right edge stops short of the heart's own corner
-            // so the two can never meet.
             Positioned(
               left: ZopiqSpacing.md,
               top: ZopiqSpacing.md,
-              right: ZopiqSpacing.md + 44,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ZopiqSpacing.sm + 2,
-                    vertical: ZopiqSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.7),
-                    borderRadius: ZopiqRadii.rSm,
-                  ),
-                  child: Text(
-                    // Cuisine alone since 0101. "₹400 for one" was a number an
-                    // admin invented once during onboarding, and it is no
-                    // longer asked for — printing it would be printing a zero.
-                    widget.restaurant.cuisines.take(1).join(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.labelSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ZopiqSpacing.sm + 2,
+                  vertical: ZopiqSpacing.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.7),
+                  borderRadius: ZopiqRadii.rSm,
+                ),
+                child: Text(
+                  // Cuisine alone since 0101. "₹400 for one" was a number an
+                  // admin invented once during onboarding, and it is no longer
+                  // asked for — printing it would be printing a zero.
+                  widget.restaurant.cuisines.take(1).join(),
+                  style: t.labelSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -599,7 +573,7 @@ class _RatingPill extends StatelessWidget {
         horizontal: ZopiqSpacing.sm,
         vertical: ZopiqSpacing.xs,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: _darkGreen,
         borderRadius: ZopiqRadii.rSm,
       ),
