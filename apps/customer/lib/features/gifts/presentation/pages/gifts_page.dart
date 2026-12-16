@@ -154,7 +154,6 @@ class _GiftsAppBar extends StatelessWidget {
   const _GiftsAppBar();
 
   static const Color _blinkitGreen = Color(0xFF0C831F);
-  static const Color _blinkitYellow = Color(0xFFF7C400);
 
   @override
   Widget build(BuildContext context) {

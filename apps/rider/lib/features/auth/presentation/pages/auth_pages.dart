@@ -218,7 +218,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                         ),
                       ],
                     ),
-                    child: Center(
+                    child: const Center(
                       child: RiderSvgIcon(
                         type: RiderSvgType.deliveryBike,
                         size: 40,
@@ -275,7 +275,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                             color: zc.textMuted,
                           ),
                           errorText: _error,
-                          border: OutlineInputBorder(
+                          border: const OutlineInputBorder(
                             borderRadius: ZopiqRadii.rMd,
                           ),
                         ),

@@ -264,12 +264,24 @@ class _Line extends StatelessWidget {
     final TextTheme t = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: ZopiqSpacing.xxs),
+      // The label yields, the figure never does — see the same row on the
+      // payments screen. An adjustment's reason is written by an admin and has
+      // no length limit worth trusting.
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(label, style: t.bodyMedium?.copyWith(color: zc.textMuted)),
+          Expanded(
+            child: Text(
+              label,
+              style: t.bodyMedium?.copyWith(color: zc.textMuted),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: ZopiqSpacing.md),
           Text(
             value,
+            textAlign: TextAlign.end,
             style: t.bodyMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: muted ? zc.textMuted : zc.textStrong,

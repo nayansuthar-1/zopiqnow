@@ -81,9 +81,17 @@ class _ZopiqAppState extends ConsumerState<ZopiqApp> {
       // copy. Our strings switch on the provider above; Flutter's own built-in
       // widget text (the text-selection menu, date pickers) stays English.
       // That is the accepted cost of the zero-dependency route.
-      builder: (BuildContext context, Widget? child) => AppStringsScope(
-        strings: strings,
-        child: child ?? const SizedBox.shrink(),
+      //
+      // The text-scale clamp goes in the same place and for the same reason:
+      // it has to be above every routed screen *and* above the sheets and
+      // dialogs they push, which is what makes `builder` the only correct spot
+      // (see [ZopiqTextScale.wrap]).
+      builder: (BuildContext context, Widget? child) => ZopiqTextScale.wrap(
+        context,
+        AppStringsScope(
+          strings: strings,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }

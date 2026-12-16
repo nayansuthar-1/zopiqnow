@@ -65,7 +65,6 @@ class CheckoutPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ZopiqColors zc = context.zc;
-    final TextTheme t = Theme.of(context).textTheme;
     final Cart cart = ref.watch(cartProvider);
 
     if (cart.isEmpty) {

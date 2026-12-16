@@ -270,11 +270,31 @@ class _Row extends StatelessWidget {
     final TextTheme t = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
+      // The label yields, the figure never does.
+      //
+      // Two bare `Text`s under `spaceBetween` overflow the moment the pair is
+      // wider than the row — a long line item ("Platform fee & taxes") against
+      // a five-figure total, or either of them at the top of the clamped text
+      // scale. On a tax invoice the amount is the thing that must not be
+      // abbreviated, so it keeps its intrinsic width and the label ellipsises
+      // into whatever is left.
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(label, style: t.bodyMedium),
-          Text(value, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+          Expanded(
+            child: Text(
+              label,
+              style: t.bodyMedium,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: ZopiqSpacing.md),
+          Text(
+            value,
+            style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            textAlign: TextAlign.end,
+          ),
         ],
       ),
     );

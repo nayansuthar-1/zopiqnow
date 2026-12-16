@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:zopiq_ui/src/theme/zopiq_colors.dart';
 import 'package:zopiq_ui/src/tokens/zopiq_radii.dart';
 import 'package:zopiq_ui/src/tokens/zopiq_spacing.dart';
 
@@ -26,7 +25,6 @@ class ZopiqCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ZopiqColors zc = context.zc;
     final Color surface = Theme.of(context).colorScheme.surface;
 
     return DecoratedBox(

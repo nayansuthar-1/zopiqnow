@@ -33,10 +33,11 @@ class NotificationsPage extends ConsumerWidget {
       body: SafeArea(
         child: async.when(
           loading: () => const Center(child: ZopiqLoader()),
-          error: (Object _, StackTrace _) => const _Empty(
+          error: (Object _, StackTrace _) => _Empty(
             icon: Icons.cloud_off_rounded,
             title: 'Notifications are out of reach',
-            body: 'We couldn\'t load your inbox just now.',
+            body: "We couldn't load your inbox just now.",
+            onRetry: () => ref.invalidate(notificationsProvider),
           ),
           data: (List<RiderNotification> items) {
             if (items.isEmpty) {
@@ -178,11 +179,24 @@ class _NotificationCard extends ConsumerWidget {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty({required this.icon, required this.title, required this.body});
+  const _Empty({
+    required this.icon,
+    required this.title,
+    required this.body,
+    this.onRetry,
+  });
 
   final IconData icon;
   final String title;
   final String body;
+
+  /// Given on the failure state, left null on the genuinely-empty one.
+  ///
+  /// An empty inbox is a fact and has nothing to retry. A failed fetch filled
+  /// the whole screen with a sentence and no way out of it — the rider's only
+  /// move was to leave the screen and come back, which is a retry button they
+  /// had to guess at.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -208,6 +222,14 @@ class _Empty extends StatelessWidget {
               style: t.bodyMedium?.copyWith(color: zc.textMuted),
               textAlign: TextAlign.center,
             ),
+            if (onRetry != null) ...<Widget>[
+              const SizedBox(height: ZopiqSpacing.lg),
+              OutlinedButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: const Text('Try again'),
+              ),
+            ],
           ],
         ),
       ),

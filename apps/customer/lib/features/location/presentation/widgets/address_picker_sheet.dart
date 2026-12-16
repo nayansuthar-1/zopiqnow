@@ -153,13 +153,29 @@ class _AddressPickerSheetState extends ConsumerState<AddressPickerSheet> {
                 padding: EdgeInsets.symmetric(vertical: ZopiqSpacing.md),
                 child: Center(child: ZopiqLoader()),
               ),
+              // Inline rather than full-screen: the sheet's other half still
+              // works, so this is one section reporting a failure, not the
+              // sheet giving up. The retry sits beside the sentence instead of
+              // under it for the same reason — it is a small repair, not the
+              // subject of the screen.
               error: (Object _, StackTrace _) => Padding(
                 padding: const EdgeInsets.symmetric(
                   vertical: ZopiqSpacing.md,
                 ),
-                child: Text(
-                  'We couldn\'t load your saved addresses.',
-                  style: t.bodySmall?.copyWith(color: zc.textMuted),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        "We couldn't load your saved addresses.",
+                        style: t.bodySmall?.copyWith(color: zc.textMuted),
+                      ),
+                    ),
+                    const SizedBox(width: ZopiqSpacing.sm),
+                    TextButton(
+                      onPressed: () => ref.invalidate(savedAddressesProvider),
+                      child: const Text('Retry'),
+                    ),
+                  ],
                 ),
               ),
               data: (List<Address> addresses) => Column(

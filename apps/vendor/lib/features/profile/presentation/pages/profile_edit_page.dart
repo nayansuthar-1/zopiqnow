@@ -114,10 +114,33 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
       appBar: AppBar(title: const Text('Edit profile')),
       body: profile.when(
         loading: () => const Center(child: ZopiqLoader()),
-        error: (Object _, StackTrace _) => const Center(
+        // With a way out of it. This filled the screen with one sentence and no
+        // control, so a vendor who hit it on a flaky counter connection could
+        // only back out and come in again — a retry they had to guess at.
+        error: (Object _, StackTrace _) => Center(
           child: Padding(
-            padding: EdgeInsets.all(ZopiqSpacing.xl),
-            child: Text('We couldn\'t load your profile to edit.'),
+            padding: const EdgeInsets.all(ZopiqSpacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  Icons.cloud_off_rounded,
+                  size: 48,
+                  color: context.zc.textMuted,
+                ),
+                const SizedBox(height: ZopiqSpacing.md),
+                const Text(
+                  "We couldn't load your profile to edit.",
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: ZopiqSpacing.lg),
+                OutlinedButton.icon(
+                  onPressed: () => ref.invalidate(restaurantProfileProvider),
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: const Text('Try again'),
+                ),
+              ],
+            ),
           ),
         ),
         data: (RestaurantProfile p) {

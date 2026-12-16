@@ -243,7 +243,7 @@ class _RunBoardSwitch extends StatelessWidget {
             selectedBackgroundColor: zc.primary,
             selectedForegroundColor: Colors.white,
             side: BorderSide.none,
-            shape: RoundedRectangleBorder(borderRadius: ZopiqRadii.rPill),
+            shape: const RoundedRectangleBorder(borderRadius: ZopiqRadii.rPill),
           ),
           segments: <ButtonSegment<bool>>[
             ButtonSegment<bool>(
@@ -989,7 +989,7 @@ class _RunJobCardState extends ConsumerState<_RunJobCard> {
                     onPressed: _navigate,
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
+                      shape: const RoundedRectangleBorder(
                         borderRadius: ZopiqRadii.rMd,
                       ),
                     ),
@@ -1012,7 +1012,7 @@ class _RunJobCardState extends ConsumerState<_RunJobCard> {
                     onPressed: job.targetPhone == null ? null : _call,
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
+                      shape: const RoundedRectangleBorder(
                         borderRadius: ZopiqRadii.rMd,
                       ),
                     ),
@@ -1042,7 +1042,7 @@ class _RunJobCardState extends ConsumerState<_RunJobCard> {
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   minimumSize: const Size.fromHeight(0),
-                  shape: RoundedRectangleBorder(borderRadius: ZopiqRadii.rMd),
+                  shape: const RoundedRectangleBorder(borderRadius: ZopiqRadii.rMd),
                 ),
                 icon: Icon(
                   Icons.chat_bubble_outline_rounded,

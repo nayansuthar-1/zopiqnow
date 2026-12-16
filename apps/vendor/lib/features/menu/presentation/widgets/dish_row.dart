@@ -224,16 +224,25 @@ class _DishRowState extends ConsumerState<DishRow> {
                   ],
                   Text(
                     dish.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: t.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: nameColor,
                     ),
                   ),
                   const SizedBox(height: ZopiqSpacing.xxs),
+                  // Three figures can land in this row — live price, struck
+                  // former price, prep minutes — in a column already narrowed
+                  // by the thumbnail, the veg mark and the trailing switch.
+                  // The prep time is the one that gives: it is the least
+                  // consequential of the three and the only one a vendor can
+                  // read off the dish editor instead.
                   Row(
                     children: <Widget>[
                       Text(
                         '₹${dish.price}',
+                        maxLines: 1,
                         style: t.bodyMedium?.copyWith(color: zc.textMuted),
                       ),
                       // The struck-through number, when there is one. It sits
@@ -251,9 +260,13 @@ class _DishRowState extends ConsumerState<DishRow> {
                       ],
                       if (dish.prepMinutes != null) ...<Widget>[
                         const SizedBox(width: ZopiqSpacing.sm),
-                        Text(
-                          '${dish.prepMinutes} min',
-                          style: t.labelSmall?.copyWith(color: zc.textMuted),
+                        Flexible(
+                          child: Text(
+                            '${dish.prepMinutes} min',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.labelSmall?.copyWith(color: zc.textMuted),
+                          ),
                         ),
                       ],
                     ],

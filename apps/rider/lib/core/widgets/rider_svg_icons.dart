@@ -63,7 +63,6 @@ class _RiderSvgPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final double w = size.width;
-    final double h = size.height;
     final double scale = w / 24.0; // Normalized to 24x24 viewport
 
     canvas.save();

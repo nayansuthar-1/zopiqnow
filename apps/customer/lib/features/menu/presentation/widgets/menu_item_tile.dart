@@ -79,6 +79,11 @@ class MenuItemTile extends ConsumerWidget {
                     style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: ZopiqSpacing.xxs),
+                  // "₹1,250 onwards" beside a struck "₹1,500" is already most
+                  // of the text column on a small phone, and the column is
+                  // narrowed further by the dish photograph. The live price
+                  // keeps its width — it is the number being charged — and the
+                  // struck one, which is context rather than fact, ellipsises.
                   Row(
                     children: <Widget>[
                       Text(
@@ -86,6 +91,7 @@ class MenuItemTile extends ConsumerWidget {
                         item.isCustomizable
                             ? '₹${item.price} onwards'
                             : '₹${item.price}',
+                        maxLines: 1,
                         style: t.titleSmall,
                       ),
                       // The restaurant's stated former price. Struck through and
@@ -93,11 +99,15 @@ class MenuItemTile extends ConsumerWidget {
                       // is the one the eye lands on first.
                       if (item.originalPrice != null) ...<Widget>[
                         const SizedBox(width: ZopiqSpacing.xs),
-                        Text(
-                          '₹${item.originalPrice}',
-                          style: t.bodySmall?.copyWith(
-                            color: zc.textMuted,
-                            decoration: TextDecoration.lineThrough,
+                        Flexible(
+                          child: Text(
+                            '₹${item.originalPrice}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.bodySmall?.copyWith(
+                              color: zc.textMuted,
+                              decoration: TextDecoration.lineThrough,
+                            ),
                           ),
                         ),
                       ],
@@ -113,9 +123,15 @@ class MenuItemTile extends ConsumerWidget {
                         if (item.rating != null && item.prepMinutes != null)
                           const SizedBox(width: ZopiqSpacing.sm),
                         if (item.prepMinutes != null)
-                          Text(
-                            '${item.prepMinutes} min',
-                            style: t.labelMedium?.copyWith(color: zc.textMuted),
+                          Flexible(
+                            child: Text(
+                              '${item.prepMinutes} min',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.labelMedium?.copyWith(
+                                color: zc.textMuted,
+                              ),
+                            ),
                           ),
                       ],
                     ),

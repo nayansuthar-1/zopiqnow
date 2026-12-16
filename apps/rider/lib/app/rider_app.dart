@@ -35,6 +35,14 @@ class RiderApp extends ConsumerWidget {
       // reviewed in, outdoors, one-handed.
       themeMode: ThemeMode.light,
       routerConfig: ref.watch(routerProvider),
+      // Above every routed screen and every sheet they push. A rider reads the
+      // job card one-handed, outdoors, at a glance — an overflow stripe across
+      // the pickup address is the worst case this clamp exists to prevent. See
+      // [ZopiqTextScale.wrap].
+      builder: (BuildContext context, Widget? child) => ZopiqTextScale.wrap(
+        context,
+        child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

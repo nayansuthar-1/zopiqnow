@@ -30,7 +30,7 @@ class _GiftItemCardState extends State<GiftItemCard> {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     final int originalMrp = (widget.item.price * 1.25).round();
-    final int discountPct = 20;
+    const int discountPct = 20;
 
     return Container(
       decoration: BoxDecoration(
