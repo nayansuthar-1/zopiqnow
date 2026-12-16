@@ -373,51 +373,71 @@ class _ShellNavBar extends ConsumerWidget {
                     duration: ZopiqDurations.slow,
                     curve: ZopiqCurves.standard,
                     offset: isVisible ? Offset.zero : hidden, // Slide clear of the bottom edge
-                    // A `Material`, not a decorated `Container`.
+                    // The `Container` keeps its exact `BoxDecoration`, and a
+                    // *transparent* `Material` goes inside it.
                     //
-                    // The tabs inside are `InkWell`s now, and ink paints on the
-                    // nearest `Material` *ancestor* — which was the Scaffold's,
-                    // underneath this pill's opaque white. Every ripple was
-                    // drawn and then hidden by the thing that was tapped. A
-                    // `Material` here is the surface the ink belongs on, and it
-                    // draws the same shadow the `BoxDecoration` did (12/4 at
-                    // 10% black is `ZopiqElevation`'s card shadow, which is
-                    // what `shadowColor` + `elevation: 3` reproduces).
-                    child: Material(
-                      color: isDark ? Colors.black : Colors.white,
-                      borderRadius: BorderRadius.circular(32),
-                      elevation: 3,
-                      shadowColor: const Color(0x1A000000),
-                      // The ink is clipped to the pill rather than to its
-                      // square box, so a splash at the end of the row does not
+                    // The tabs are `InkWell`s now, and ink paints on the
+                    // nearest `Material` **ancestor** — which was the
+                    // Scaffold's, underneath this pill's opaque white. Every
+                    // ripple was drawn and then hidden by the thing that was
+                    // tapped.
+                    //
+                    // Swapping the whole `Container` for a `Material` with
+                    // `elevation` is the tidier-looking fix and the wrong one:
+                    // Material's elevation shadow is not the same shape as a
+                    // 12px-blur `BoxShadow` at 10% black, and under Material 3
+                    // an elevated `Material` also tints its own colour, so the
+                    // white pill would not have stayed white. A transparent
+                    // Material *inside* the decoration paints its ink above the
+                    // background and changes not one pixel of it.
+                    child: Container(
+                      height: _pillHeight,
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.black : Colors.white,
+                        borderRadius: BorderRadius.circular(32),
+                        boxShadow: const <BoxShadow>[
+                          BoxShadow(
+                            color: Color(0x1A000000),
+                            blurRadius: 12,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      // The splash is clipped to the pill rather than to its
+                      // square box, so one at either end of the row does not
                       // fill in the rounded corner it started under.
-                      clipBehavior: Clip.antiAlias,
-                      child: SizedBox(
-                        height: _pillHeight,
-                        child: LayoutBuilder(
-                          builder:
-                              (BuildContext context, BoxConstraints constraints) {
-                                final double tabWidth =
-                                    constraints.maxWidth / _tabs.length;
-                                // No Stack and no indicator any more — the row
-                                // is the whole bar. `currentIndex` still
-                                // decides which tab reads as selected while
-                                // Cart is the live branch.
-                                return Row(
-                                  children: <Widget>[
-                                    for (int i = 0; i < _tabs.length; i++)
-                                      _buildNavItem(
-                                        context: context,
-                                        ref: ref,
-                                        index: i,
-                                        tab: _tabs[i],
-                                        width: tabWidth,
-                                        isSelected: currentIndex == i,
-                                        zc: zc,
-                                      ),
-                                  ],
-                                );
-                              },
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(32),
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: LayoutBuilder(
+                            builder:
+                                (
+                                  BuildContext context,
+                                  BoxConstraints constraints,
+                                ) {
+                                  final double tabWidth =
+                                      constraints.maxWidth / _tabs.length;
+                                  // No Stack and no indicator any more — the
+                                  // row is the whole bar. `currentIndex` still
+                                  // decides which tab reads as selected while
+                                  // Cart is the live branch.
+                                  return Row(
+                                    children: <Widget>[
+                                      for (int i = 0; i < _tabs.length; i++)
+                                        _buildNavItem(
+                                          context: context,
+                                          ref: ref,
+                                          index: i,
+                                          tab: _tabs[i],
+                                          width: tabWidth,
+                                          isSelected: currentIndex == i,
+                                          zc: zc,
+                                        ),
+                                    ],
+                                  );
+                                },
+                          ),
                         ),
                       ),
                     ),
