@@ -104,6 +104,7 @@ class MoreCategoriesSheet extends ConsumerWidget {
                       ),
                     ],
                     IconButton(
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close_rounded),
                       color: zc.textMuted,
                       onPressed: () => Navigator.of(context).pop(),

@@ -78,8 +78,21 @@ class _VendorFadeSlideState extends State<VendorFadeSlide>
     super.dispose();
   }
 
+  /// Reduce-motion: show the ticket, do not stage it.
+  ///
+  /// `StoreStatusBanner`'s breathing dot already honours this setting and so
+  /// does `ZopiqReveal`, which this widget is a copy of — the check is the part
+  /// that did not come along. It matters here because this widget starts its
+  /// child at **opacity zero** and waits, so a cook who has asked the system to
+  /// stop animating still had every ticket fade and slide onto the queue.
+  ///
+  /// Returning the child outright, rather than running the animation quickly,
+  /// is the rule `ZopiqReveal` states: "an entrance the user asked not to see
+  /// should not be shown quickly."
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
+
     return FadeTransition(
       opacity: _fade,
       child: SlideTransition(position: _slide, child: widget.child),

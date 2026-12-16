@@ -157,6 +157,7 @@ class _SearchField extends StatelessWidget {
           builder: (BuildContext context, TextEditingValue value, _) {
             if (value.text.isEmpty) return const SizedBox.shrink();
             return IconButton(
+              tooltip: 'Clear search',
               icon: Icon(Icons.close_rounded, color: zc.textMuted, size: 20),
               onPressed: onClear,
             );

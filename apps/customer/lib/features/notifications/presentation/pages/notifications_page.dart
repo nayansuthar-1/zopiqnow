@@ -148,6 +148,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                 child: Row(
                   children: <Widget>[
                     IconButton(
+                      // The one control on this screen that does two jobs, so
+                      // it is the one that most needs saying which — an
+                      // unlabelled `IconButton` is announced as "button" and
+                      // nothing else.
+                      tooltip: _selecting ? 'Cancel selection' : 'Back',
                       icon: Icon(
                         _selecting
                             ? ZopiqIcons.close

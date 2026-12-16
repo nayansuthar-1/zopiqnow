@@ -378,6 +378,7 @@ class _HeroGiftBanner extends StatelessWidget {
                 ),
                 suffixIcon: searchController.text.isNotEmpty
                     ? IconButton(
+                        tooltip: 'Clear search',
                         icon: const Icon(Icons.clear_rounded, size: 18),
                         onPressed: () {
                           searchController.clear();

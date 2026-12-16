@@ -344,6 +344,7 @@ class _EmailPageState extends ConsumerState<EmailPage> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: 'Close',
           icon: const Icon(Icons.close),
           onPressed: widget.onCancel,
         ),
