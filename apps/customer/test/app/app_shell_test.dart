@@ -45,9 +45,14 @@ void _useTallSurface(WidgetTester tester) {
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 }
 
-/// The nav bar builds its tabs — and the cart pill — from [GestureDetector]s,
-/// not the `InkResponse` of a stock `NavigationBar`.
-Finder _tab(String label) => find.widgetWithText(GestureDetector, label);
+/// The nav bar builds its tabs — and the cart pill — from [InkWell]s, not the
+/// `InkResponse` of a stock `NavigationBar`.
+///
+/// They were `GestureDetector`s until the bar was given touch feedback: ink
+/// paints on the nearest `Material` *ancestor*, which was the Scaffold's,
+/// underneath the pill's opaque white, so a `GestureDetector` there had no way
+/// to show a press at all.
+Finder _tab(String label) => find.widgetWithText(InkWell, label);
 
 /// The cart's item count, which the pill renders as a circled number beside the
 /// word "Cart". Scoped to the pill: a "1" elsewhere on Home is not the badge.

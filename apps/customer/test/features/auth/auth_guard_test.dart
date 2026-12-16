@@ -213,7 +213,7 @@ void main() {
     // picks a Google account, watches nothing happen, and finds themselves
     // signed in only after pressing back.
     Future<void> proceedToCheckout(WidgetTester tester) async {
-      await tester.tap(find.widgetWithText(GestureDetector, 'Cart'));
+      await tester.tap(find.widgetWithText(InkWell, 'Cart'));
       await _settle(tester);
       await tester.tap(find.text('Proceed to checkout'));
       await _settle(tester);

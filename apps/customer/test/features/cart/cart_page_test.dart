@@ -63,7 +63,7 @@ void _useTallSurface(WidgetTester tester) {
 /// Home → Cart tab.
 Future<void> _openCart(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 50));
-  await tester.tap(find.widgetWithText(GestureDetector, 'Cart'));
+  await tester.tap(find.widgetWithText(InkWell, 'Cart'));
   await tester.pumpAndSettle();
 }
 

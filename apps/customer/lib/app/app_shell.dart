@@ -184,14 +184,32 @@ class _AppShellState extends ConsumerState<AppShell> {
 /// tap which reads as a tap that missed, and the cure for a tap that reads as
 /// missed is pressing it again.
 ///
-/// The ink has to be *above* the container's own paint to be visible at all,
-/// which is why this is a `Stack` with a transparent `Material` over the child
-/// rather than a `Material` wrapped around it — a `Material` underneath paints
-/// its splash behind an opaque decoration and nothing shows.
+/// **The colour is the `Material`'s and the shadow is not.** Ink paints on the
+/// nearest `Material` *ancestor*, so for a splash to be visible the Material
+/// has to be the thing painting the background — but an elevated `Material`
+/// draws a shadow of its own shape, and under Material 3 tints its own colour
+/// by that elevation. So the Material is given the colour at **elevation 0**,
+/// where it does neither, and the original `BoxShadow` is painted by a
+/// `DecoratedBox` wrapped around it. Pixel for pixel what the `Container` drew.
+///
+/// The first attempt put a transparent `Material` *over* the child in a
+/// `Stack`. That paints correctly and is wrong anyway: the `InkWell` ends up a
+/// **sibling** of the label rather than an ancestor of it, so nothing — a test,
+/// a semantics walk, `find.widgetWithText` — can tell which control the word
+/// "Cart" belongs to. A tap target that cannot be found from its own label is
+/// not a tap target, it is a coincidence of geometry.
 class _InkPill extends StatelessWidget {
-  const _InkPill({required this.onTap, required this.child});
+  const _InkPill({
+    required this.onTap,
+    required this.color,
+    required this.child,
+  });
 
   final VoidCallback onTap;
+
+  /// The pill's background, painted by the `Material` so the ink lands on it.
+  final Color color;
+
   final Widget child;
 
   /// Matches the pill's own left-rounded shape, so the splash is clipped to the
@@ -203,23 +221,35 @@ class _InkPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: <Widget>[
-        child,
-        Positioned.fill(
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: _shape,
-              // White, because the pill is brand-deep orange and the theme's
-              // own splash is a tint of that same orange — invisible on it.
-              splashColor: Colors.white.withValues(alpha: 0.18),
-              highlightColor: Colors.white.withValues(alpha: 0.08),
-            ),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        borderRadius: _shape,
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Color(0x1A000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
           ),
+        ],
+      ),
+      child: Material(
+        color: color,
+        borderRadius: _shape,
+        elevation: 0,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          // White, because the pill is brand-deep orange and the theme's own
+          // splash is a tint of that same orange — invisible on it.
+          splashColor: Colors.white.withValues(alpha: 0.18),
+          highlightColor: Colors.white.withValues(alpha: 0.08),
+          // The height is the pill's, not the caller's: both pills in this bar
+          // have to be the same height or the row reads as two controls that
+          // came from different designs, and the hide animation measures its
+          // offset against this exact number.
+          child: SizedBox(height: _ShellNavBar._pillHeight, child: child),
         ),
-      ],
+      ),
     );
   }
 }
@@ -497,24 +527,12 @@ class _ShellNavBar extends ConsumerWidget {
                                 'id': liveOrder.id,
                               },
                             ),
-                      child: Container(
-                        height: _pillHeight,
+                      // The colour belongs to the pill's `Material` now, not to
+                      // a decoration here — that is what puts the ink above it.
+                      color: zc.primaryDeep,
+                      child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: ZopiqSpacing.lg,
-                        ),
-                        decoration: BoxDecoration(
-                          color: zc.primaryDeep,
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(32),
-                            bottomLeft: Radius.circular(32),
-                          ),
-                          boxShadow: const <BoxShadow>[
-                            BoxShadow(
-                              color: Color(0x1A000000),
-                              blurRadius: 12,
-                              offset: Offset(0, 4),
-                            ),
-                          ],
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
