@@ -11,8 +11,7 @@ The two documents before this one are closed. `ADMIN_CONSOLE_FIX_QUEUE.md` (24 f
 **State of the build at this survey.** `tsc -b` clean. `oxlint` exits 0 with no output.
 21 routes, 57 source files, 18,771 lines of TSX/TS, of which `src/lib/api.ts` is 1,634 and
 `src/ui/primitives.tsx` is 1,082. Every screen is a lazy chunk except the live board.
-Next free migration at that survey: **0154**. The current handoff and next free
-number are recorded at the end of this document.
+Next free migration: **0154**.
 
 **The one architectural rule everything below has to respect.** The console reaches the
 database through `security definer` RPCs and nothing else — `orders` grants an admin no
@@ -511,39 +510,18 @@ coin flip — a moderation screen is also the first place anyone will see whethe
 actually arriving.
 
 #### T3-3 — Coupon ROI
-- [x] **Implemented 2026-12-16; deployment pending** — migration
-      `0172_what_a_coupon_brought_back.sql`, `src/coupons/CouponPerformance.tsx`,
-      folded into `/coupons`.
-
-The report offers rolling 7/30/90-day and all-time windows, preserved in the URL.
-Per code it shows recorded uses, delivered/open/cancelled-or-rejected counts,
-delivered discount spend (including waived delivery), delivered GMV, unique new
-and returning customers, and spend as a percentage of GMV. First-order checks
-look across the customer's full delivered history, not just the selected window.
-It describes a spend ratio, not profit or incremental sales; refunds are not
-deducted and deleted orders no longer contribute. Existing lifetime cap/usage
-figures and coupon editing stay as they were.
-
-Verified: admin production build and lint, plus the actual migration against an
-isolated PostgreSQL 18 database using `supabase/tests/coupon_performance.sql`.
-The fixture tests cover amounts, status exclusions, free delivery, date boundaries,
-repeat customers, zero GMV, invalid windows and admin/anonymous access. Production
-migration application and a signed-in browser smoke check remain outstanding.
+- [ ] **Cost:** 1 migration + ~120 lines · folded into `/coupons`
 
 `coupon_redemptions` records every use and nothing reads it. Per code: redemptions, total
 discount given, GMV on those orders, new customers vs repeat, and the resulting
 discount-to-GMV ratio. Ops currently switches a code off because it *feels* expensive.
 
 #### T3-4 — Compliance queue
-- [x] **Implemented 2026-12-16; deployment pending** — migration `0175`,
-      `src/settings/CompliancePage.tsx` at `/settings/compliance`.
+- [ ] **Cost:** 1 migration + ~150 lines · **Route:** `/settings/compliance`
 
-The original premise was wrong: `account_deletions` holds anonymous receipts for
-**completed** closures, not pending deletion requests. The screen reads those receipts
-and the actual policy versions/documents accepted, with pagination and an app filter.
-It has no actions, exports, invented deadlines or attempt to recover a deleted identity.
-Counts describe records, not distinct people or proof of current-policy coverage.
-Verified with isolated SQL fixtures and a fixture-backed browser flow.
+`account_deletions` and `policy_acceptances` (0131) exist for DPDP reasons and are
+invisible. A deletion request has a legal clock on it. This is small, dull, and the kind of
+thing that is only ever built the week before it is needed.
 
 #### T3-5 — WhatsApp and push delivery health
 - [ ] **Cost:** ~120 lines · folded into `/broadcast`
@@ -655,48 +633,18 @@ refresh loses your place. One `useListState` hook syncing to the query string, a
 screen by screen. This is also the prerequisite for anything resembling saved views.
 
 #### T4-4 — Exports
-- [x] **Implemented 2026-12-16** — `lib/csv.ts` and `ui/ExportCsv.tsx`.
+- [ ] **Cost:** ~120 lines shared
 
-Orders, settlements, rider payouts, cash balances and individual rider ledgers, refunds,
-coupon performance, outcome reasons, hourly demand and weekly customers export their
-currently displayed rows. The label includes the row count; paginated orders never imply
-an all-pages export. Columns are explicitly selected; no bank-detail object is serialized.
-Unicode, multiline cells and spreadsheet formula prefixes are covered by unit tests.
-The browser smoke checks actual generated CSV content, including a malicious fixture name.
+The only CSV in the console is the menu *importer*. Finance reconciles settlements by hand.
+One shared "Export CSV" affordance on the list screens that already have RPC-shaped data:
+orders, settlements, payouts, cash ledger, refunds, coupon redemptions. Client-side from the
+rows already fetched, so it exports exactly what is on screen and needs no new endpoint.
 
 Explicit exception: **not** the audit log (T3-1), and **not** anything carrying a full bank
 account number — the RPCs return last-4 only and that stays true of the file.
 
 #### T4-5 — A data layer
-- [~] **Shared core, report and four-list adoption implemented 2026-12-16** —
-      `lib/queryClient.ts`, `lib/useQuery.ts`, `ui/QueryProvider.tsx`.
-
-The Platform summary, order diagnostics, customer cohorts, coupon performance and
-compliance records share a bounded, memory-only cache. Keys include their filters;
-fresh results last thirty seconds; concurrent reads share a promise; stale results
-remain visible during refresh; focus/online events revalidate active queries. The
-provider is keyed by the signed-in account and discarded at sign-out, so another
-account cannot inherit it. Bank details, private detail sheets, money workflows and
-realtime counters remain outside this cache. Unit tests cover dedupe, retry, staleness, key/session
-separation, inactive queries and eviction; the browser checks navigation and refresh.
-
-**Second slice:** Restaurants, coupon codes, Reviews (including the rating summary
-and shared restaurant dropdown), and People now use the same cache. `queryChanges.ts`
-lists the exact successful mutation RPCs that invalidate affected read keys, including
-wizard/team/menu edits made outside those list pages and order/refund context changes.
-The provider subscribes only for its signed-in session. Failed writes invalidate nothing;
-inactive variants are marked stale and active variants refresh. A version guard detaches
-pre-write requests so neither a late result nor a late error can overwrite post-write data.
-Forms retain their own draft state, and refreshes keep list rows visible with a status line.
-
-Verified: 21 admin unit tests, production build, lint, and the browser smoke suite.
-New browser cases cover shared reads across screens, a held pre-edit request during a
-wizard save, successful/refused coupon writes, creation/deletion refreshing the report,
-People moderation with uncached private sheets, review pagination/summary invalidation,
-and initial-load retry. This slice adds no migration or dependency change.
-
-Still pending: remaining older read screens where caching is useful. No automatic
-response caching was added to `rpc()` and no money/action response is cached.
+- [ ] **Cost:** ~200 lines, no new dependency
 
 Every page hand-rolls `useState(null) + useEffect + useCallback(load)`. Twenty-one copies of
 the same six lines, no cache, no dedupe, no stale-while-revalidate, so every navigation
@@ -709,18 +657,7 @@ it an explicit ask, not a convenience: **flagged here, the user chooses.** The h
 version is ~200 lines and has no upgrade treadmill.
 
 #### T4-6 — Bulk actions
-- [~] **First slice implemented 2026-12-16** — bulk switch-off of live coupon codes
-      and bulk acknowledgement of open no-show alerts.
-
-Both retain the existing RPC per row and its existing audit path. The shared runner allows
-at most three requests in flight; results are per row, failures stay selected, and nothing
-is retried silently. A confirmation names the exact targets. Clearing alerts does not
-suspend riders and does not select self-clearing refund alerts. Unit tests and browser
-tests cover partial failures and verify one call per target.
-
-Still pending: restaurant/menu bulk changes and finance batches. Menu availability needs
-a narrow existing/new RPC rather than sending stale whole-dish forms, and payouts still
-need a separate transfer reference per payment; no blanket "paid" action was added.
+- [ ] **Cost:** ~180 lines
 
 Multi-select on the list screens that have a repetitive action: pause several restaurants
 before a storm, resolve a batch of alerts, mark a week of payouts paid, switch off a group
@@ -728,29 +665,18 @@ of menu items. Each bulk call is still one RPC per row so the audit trail stays 
 action — the batching is in the UI, never in the database.
 
 #### T4-7 — Keyboard-first operations
-- [x] **Implemented 2026-12-16** — `ui/KeyboardShortcuts.tsx` and shared row focus styles.
-
-`/` focuses page search (global search if the page has none), `j`/`k` focus rows with
-real links, Enter uses the link's normal navigation, and `g` then a letter jumps among
-nine work queues. `?` opens the shortcut reference. Text entry, composition, modifier
-keys and open dialogs are guarded. Rows containing only payment/destructive buttons
-are not keyboard-navigation targets. Verified in the browser, including typing and modal guards.
+- [ ] **Cost:** ~100 lines
 
 `/` focuses search, `j`/`k` move the selection, `Enter` opens, `Esc` closes, `g` then a
 letter jumps to a screen. A dispatcher working a busy evening does not want a mouse. Cheap,
 and it compounds with T4-2.
 
 #### T4-8 — An in-console alert bell
-- [x] **Implemented 2026-12-16; deployment pending** — migration `0173`,
-      `ui/AttentionBell.tsx`, `ui/OpsEventsProvider.tsx`.
+- [ ] **Cost:** ~120 lines
 
-Open alerts, food/gift tickets and refunds requiring attention are counted in the shell.
-An accessible dialog previews eight items, with refunds first and oldest first within each
-queue, and links to the existing action pages. A single private `ops:orders` subscription
-and minute fallback now serve both the live board and the bell. Changes to the three queue
-tables ring that same empty broadcast; no table read policies or row payloads were added.
-Background refresh pauses and resuming refreshes immediately. SQL tests cover queue
-thresholds, preview limits, access control and statement-level/no-op trigger behaviour.
+Alerts, new tickets and stalled refunds all have queues and none of them announces itself.
+Riding on T1-3's broadcast channel: a count in the shell header, a dropdown of the newest
+few, a link into the queue. Without T1-3 this would be a fourth poll and is not worth it.
 
 ---
 
@@ -760,31 +686,22 @@ The Platform screen has 15 counters, one line and a top-10. Everything below is 
 plus a section on that screen; none of it needs a new page, and none of it needs a chart
 library.
 
-- [x] **T5-1 Recorded order progress** — implemented 2026-12-16 (`0174`,
-  `analytics/OrderInsights.tsx`). Placed → known accepted → known collected → delivered.
-  The schema has no complete transition log: milestones/later states establish progress,
-  open orders may still progress, and missing legacy evidence is never presented as a known loss.
-- [x] **T5-2 Cancellation and rejection reasons** — implemented in the same snapshot.
-  Exact recorded reasons are grouped, blanks are explicit, and percentages use the
-  corresponding outcome as their denominator. Both diagnostics follow rolling 7/30/90-day
-  placement cohorts and a town filter in the URL.
+- **T5-1 Funnel.** placed → accepted → picked up → delivered, with the drop at each step.
+  Today `orders_rejected` and `orders_cancelled` are two tiles with no denominator.
+- **T5-2 Cancellation and rejection reasons.** The reasons are stored; nothing groups them.
+  "Kitchen closed" and "item unavailable" are two different problems with two different fixes.
 - **T5-3 Restaurant scorecard.** Per partner: acceptance rate, median accept latency, promised
   prep vs actual, rejection rate, refund rate, rating, GMV trend. The Restaurants roster shows
   a status pill and a menu count; this is the number that says whether to keep them.
 - **T5-4 Rider scorecard.** On-time %, offer acceptance rate, no-shows (0130), cash exposure
   against the cap, KYC expiry runway, hours on duty. Scattered across three screens today.
-- [x] **T5-5 Demand by hour and town** — implemented in `0174`: an accessible 7×24
-  table of placed orders in IST, including zero-count hours and cancelled attempts.
-  Town attribution follows the restaurant's current service area and says so on screen.
+- **T5-5 Demand by hour and town.** A 7×24 grid of orders per hour — the single most useful
+  picture for deciding rider shifts, and about forty lines of SVG.
 - **T5-6 Menu performance.** Items never ordered in 30 days, items that are the reason for an
   order, the effect of the ₹10 platform markup. 685 items exist and nobody knows which ten
   earn the money.
-- [x] **T5-7 Repeat rate and cohorts** — implemented 2026-12-16 (`0176`,
-  `analytics/CustomerCohorts.tsx`). Weekly distinct new/returning delivered customers,
-  plus first-order cohorts and later-week return rates over 4/8/12 weeks. First-order
-  history is all-time; weeks are Monday–Sunday IST; future cells are null and the current
-  week is explicitly incomplete. No customer identities leave the RPC. SQL fixtures and
-  browser checks pass. Migration deployment remains pending.
+- **T5-7 Repeat rate and cohorts.** New vs returning customers per week. `customers_ordering`
+  is one number; whether they came back is the business.
 
 ---
 
@@ -825,10 +742,7 @@ work.
 | **7** | T4-5 data layer, T4-4 exports, T4-6 bulk, T4-7 keyboard, T4-8 bell | Polish that compounds. |
 | **later** | T4-1 scoped roles, T3-4 compliance, T3-5 messaging health | T4-1 needs a decision; the other two wait on a hire and on Meta respectively. |
 
-**Migrations:** next free is **0177**. The locally implemented `0172`–`0176` must be
-applied in order before deploying this console build. They have been tested against
-isolated fixture schemas, not applied to production. See `supabase/tests/README.md`
-and `apps/admin-web/README.md` for verification and deployment notes.
+**Migrations:** next free is **0167**. Roughly a dozen of the items above carry one each.
 (**0160 is a hole** — it was claimed by the abandoned first attempt at T3-1, which landed
 its functions on the live database and never committed a file. The work is 0164; nothing
 should ever be numbered 0160.)
@@ -837,26 +751,3 @@ should ever be numbered 0160.)
 comment. Everything else in this document extends the console as it is; that item changes
 what an admin *is*. Worth answering before Phase 3, because the knob screens are exactly the
 ones a support agent should not have.
-
-### Handoff — 16 December 2026
-
-Build, lint, the admin unit suite, all five isolated SQL report suites and the
-fixture-backed browser smoke pass. CI now checks the admin build/lint/unit suite.
-Production application of `0172`–`0176`, production Realtime checks and a signed-in
-admin smoke remain pending; no production write or deployment was performed.
-Dependency versions and both lockfiles remain unchanged. Dining is deferred by the owner.
-
-Next work, by value:
-
-1. Apply and verify this reviewable batch before stacking more schema-dependent UI.
-2. Continue data-layer adoption for suitable older read screens. Restaurants,
-   Coupons, Reviews and People now share cached reads with explicit invalidation
-   after successful actions. Keep bank details and money-moving responses uncached.
-3. Restaurant/rider scorecards (T5-3/T5-4), after checking which timestamps exist.
-   A full accept-latency or on-duty-hours series cannot be reconstructed from
-   current state alone; do not fill missing history with guessed measurements.
-4. Finish bulk catalogue operations through narrow per-row RPCs. Preserve
-   separate payment references and confirmations for any finance expansion.
-5. Menu performance (T5-6), with historical price/markup limitations stated.
-6. Messaging health (T3-5) after verifying the send-side evidence and external
-   template status. Scoped roles (T4-1) still need the owner's role/access decision.

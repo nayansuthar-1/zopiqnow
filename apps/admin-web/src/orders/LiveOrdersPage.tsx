@@ -16,7 +16,7 @@ import {
   Pill,
   SegmentedControl,
 } from '../ui/primitives'
-import { useOpsEvents } from '../ui/opsEvents'
+import { supabase } from '../lib/supabase'
 import { useToast } from '../ui/toast'
 import { inr } from '../lib/money'
 
@@ -51,6 +51,15 @@ import { inr } from '../lib/money'
 /// The poll stays, at a minute, as the thing that makes the socket optional. If
 /// Realtime is down, the channel is denied, or the tab has been asleep, the board
 /// is still correct within a minute and says which of the two it is running on.
+
+/// The fallback sweep. Long, because it exists to cover a socket that is not
+/// working rather than to be the way the board keeps up.
+const REFRESH_MS = 60_000
+
+/// The floor between two socket-driven refetches. One statement on the vendor's
+/// side can ring three of these triggers — the order, its delivery, its offer —
+/// and a burst is one event as far as an admin reading the board is concerned.
+const DEBOUNCE_MS = 1_000
 
 const statusTones: Record<
   OrderStatus,
@@ -113,7 +122,7 @@ export function LiveOrdersPage() {
   const [onlyRisk, setOnlyRisk] = useState(false)
   // Whether the doorbell is actually connected. False means the board is running
   // on the minute-long fallback sweep, and the header says so.
-  const { revision, live } = useOpsEvents()
+  const [live, setLive] = useState(false)
 
   // Read inside the interval so the timer does not have to be torn down and
   // rebuilt every time the search box changes.
@@ -141,17 +150,73 @@ export function LiveOrdersPage() {
   }, [])
 
   useEffect(() => {
-    if (!actingRef.current) void load(appliedRef.current)
-  }, [load, revision])
+    void load('')
+  }, [load])
 
   useEffect(() => {
+    const poll = setInterval(() => {
+      if (actingRef.current) return
+      void load(appliedRef.current)
+    }, REFRESH_MS)
     // A second, faster timer for nothing but the relative times on screen. The
     // deadline countdown has to move every second; the data does not.
     const paint = setInterval(() => setTick((t) => t + 1), 1000)
     return () => {
+      clearInterval(poll)
       clearInterval(paint)
     }
-  }, [])
+  }, [load])
+
+  // The doorbell (0156).
+  //
+  // `private: true` means Realtime checks a `select` policy on
+  // `realtime.messages` before it will let this subscription hear anything, and
+  // that policy is `topic = 'ops:orders' and is_admin()`. So the channel is
+  // admin-only by the same function as every RPC on this screen, and a signed-in
+  // customer who guesses the topic is refused by the database rather than by us.
+  //
+  // `setAuth()` with no argument hands Realtime the current session's token. The
+  // client does this on its own when auth state changes, but a channel opened on
+  // first paint can otherwise race that, and a private channel with no token is
+  // simply denied.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null
+    let closed = false
+
+    // Coalesced, never immediate. One vendor action rings three triggers.
+    const ring = () => {
+      if (timer !== null) return
+      timer = setTimeout(() => {
+        timer = null
+        // Same rule the poll follows: never reshuffle the board under an open
+        // confirmation, which names a rider the admin is reading before saying
+        // yes to it.
+        if (closed || actingRef.current) return
+        void load(appliedRef.current)
+      }, DEBOUNCE_MS)
+    }
+
+    const channel = supabase.channel('ops:orders', { config: { private: true } })
+
+    void supabase.realtime.setAuth().then(() => {
+      if (closed) return
+      channel
+        .on('broadcast', { event: 'changed' }, ring)
+        .subscribe((status) => {
+          if (closed) return
+          // Said out loud in the header rather than kept as a debug detail. An
+          // ops screen that is quietly a minute behind is worse than one that
+          // says it is.
+          setLive(status === 'SUBSCRIBED')
+        })
+    })
+
+    return () => {
+      closed = true
+      if (timer !== null) clearTimeout(timer)
+      void supabase.removeChannel(channel)
+    }
+  }, [load])
 
   async function act() {
     if (!acting) return
@@ -239,7 +304,6 @@ export function LiveOrdersPage() {
           }}
         >
           <input
-            data-console-search
             className="h-11 flex-1 rounded-field border border-field bg-white px-3 text-sm text-ink outline-none placeholder:text-ink-muted focus:border-brand-ink"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -395,7 +459,7 @@ function OrderCard({
   )
 
   return (
-    <Card className="keyboard-row focus-within:ring-1 focus-within:ring-brand-ink">
+    <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

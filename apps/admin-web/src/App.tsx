@@ -7,8 +7,6 @@ import { currentLink } from './ui/nav'
 import { CardSkeleton, PageBody } from './ui/primitives'
 import { RouteBoundary } from './ui/RouteBoundary'
 import { ToastHost } from './ui/ToastHost'
-import { OpsEventsProvider } from './ui/OpsEventsProvider'
-import { QueryProvider } from './ui/QueryProvider'
 
 /// The live board is the landing screen, so it is not a chunk. Everything the
 /// console needs to draw `/` — the shell, the primitives, the board — is in the
@@ -103,9 +101,6 @@ const PlatformSettingsPage = lazy(() =>
 const AuditPage = lazy(() =>
   import('./settings/AuditPage').then((m) => ({ default: m.AuditPage })),
 )
-const CompliancePage = lazy(() =>
-  import('./settings/CompliancePage').then((m) => ({ default: m.CompliancePage })),
-)
 const ReviewsPage = lazy(() =>
   import('./reviews/ReviewsPage').then((m) => ({ default: m.ReviewsPage })),
 )
@@ -162,13 +157,9 @@ export default function App() {
       {/* Outside AppShell, so a confirmation survives the screen that raised it
           unmounting — the usual shape here is "act, then navigate away". */}
       <ToastHost>
-        <QueryProvider key={session.user.id}>
-          <OpsEventsProvider>
-            <AppShell>
-              <ConsoleRoutes />
-            </AppShell>
-          </OpsEventsProvider>
-        </QueryProvider>
+        <AppShell>
+          <ConsoleRoutes />
+        </AppShell>
       </ToastHost>
     </BrowserRouter>
   )
@@ -221,7 +212,6 @@ function ConsoleRoutes() {
           <Route path="/settings/platform" element={<PlatformSettingsPage />} />
           {/* The trail, read at last (0164). */}
           <Route path="/settings/audit" element={<AuditPage />} />
-          <Route path="/settings/compliance" element={<CompliancePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

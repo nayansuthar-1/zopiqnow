@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { api } from '../lib/api'
-import type { DailyOrders } from '../lib/api'
-import { useQuery } from '../lib/useQuery'
+import type { DailyOrders, PlatformStats, TopRestaurant } from '../lib/api'
 import { PageHeader } from '../ui/AppShell'
 import {
   Banner,
-  Button,
   Card,
   DataTable,
   PageBody,
@@ -17,9 +15,6 @@ import {
   Th,
 } from '../ui/primitives'
 import { inr } from '../lib/money'
-import { OrderInsights } from './OrderInsights'
-import { CustomerCohorts } from './CustomerCohorts'
-import { useUrlState } from '../ui/urlState'
 
 /// The platform's own numbers. The vendor app has had a restaurant's since
 /// migration 0017; nobody has ever been able to ask how the whole thing is
@@ -36,28 +31,39 @@ import { useUrlState } from '../ui/urlState'
 /// is about thirty lines; a charting library is a new dependency, and Rule 4
 /// makes that an explicit request, not a convenience.
 
-const RANGES = ['7', '30', '90'] as const
+const RANGES = [7, 30, 90] as const
 
 export function AnalyticsPage() {
-  const [range, setRange] = useUrlState('days', '30', RANGES)
-  const days = Number(range)
-  const { data, error, refresh } = useQuery(['platform', days], async () => {
-    const [s, nextSeries, t] = await Promise.all([
-      api.platformStats(days),
-      api.dailyOrders(days),
-      api.topRestaurants(days, 10),
-    ])
-    return { stats: s[0] ?? null, series: nextSeries, top: t }
-  })
-  const stats = data?.stats ?? null
-  const series = data?.series ?? null
-  const top = data?.top ?? null
+  const [days, setDays] = useState<number>(30)
+  const [stats, setStats] = useState<PlatformStats | null>(null)
+  const [series, setSeries] = useState<DailyOrders[] | null>(null)
+  const [top, setTop] = useState<TopRestaurant[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(async (d: number) => {
+    try {
+      const [s, series, t] = await Promise.all([
+        api.platformStats(d),
+        api.dailyOrders(d),
+        api.topRestaurants(d, 10),
+      ])
+      setStats(s[0] ?? null)
+      setSeries(series)
+      setTop(t)
+      setError(null)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }, [])
+
+  useEffect(() => {
+    void load(days)
+  }, [load, days])
 
   return (
     <>
       <PageHeader
         title="Platform"
-        action={<Button variant="secondary" size="sm" onClick={refresh}>Refresh platform</Button>}
         subtitle={
           stats
             ? `${stats.live_orders} order${stats.live_orders === 1 ? '' : 's'} open right now · ${stats.riders_carrying} rider${stats.riders_carrying === 1 ? '' : 's'} on the road`
@@ -67,22 +73,22 @@ export function AnalyticsPage() {
 
       <PageBody className="space-y-6">
         {error && (
-          <Banner tone="error" className="max-w-2xl">
+          <Banner tone="error" className="max-w-2xl" onDismiss={() => setError(null)}>
             {error}
           </Banner>
         )}
 
         <SegmentedControl
           label="Time range"
-          value={range}
-          onChange={setRange}
+          value={String(days)}
+          onChange={(v) => setDays(Number(v))}
           options={RANGES.map((d) => ({
-            value: d,
+            value: String(d),
             label: `Last ${d} days`,
           }))}
         />
 
-        {error ? null : stats === null ? (
+        {stats === null ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 8 }, (_, i) => (
               <Card key={i}>
@@ -189,8 +195,6 @@ export function AnalyticsPage() {
             </section>
           </>
         )}
-        <OrderInsights days={days} />
-        <CustomerCohorts />
       </PageBody>
     </>
   )

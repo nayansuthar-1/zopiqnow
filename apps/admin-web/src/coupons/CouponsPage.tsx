@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { api, couponStateOf } from '../lib/api'
 import type { CouponRow, CouponState } from '../lib/api'
 import { endOfDayLocal, toDateInput } from '../lib/dates'
@@ -19,9 +19,6 @@ import {
   Th,
 } from '../ui/primitives'
 import { inr } from '../lib/money'
-import { CouponPerformance } from './CouponPerformance'
-import { runBulk } from '../lib/bulk'
-import { useQuery } from '../lib/useQuery'
 
 /// Platform coupons — the `restaurant_id is null` ones that work at any
 /// restaurant. They have existed since migration 0003 and have only ever been
@@ -108,21 +105,23 @@ const blank: Draft = {
 }
 
 export function CouponsPage() {
-  const queryResult = useQuery(['coupons'], api.listCoupons)
-  const rows = queryResult.data ?? null
-  const [actionError, setError] = useState<string | null>(null)
-  const error = actionError ?? queryResult.error
+  const [rows, setRows] = useState<CouponRow[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [deleting, setDeleting] = useState<CouponRow | null>(null)
-  const [selected, setSelected] = useState<Set<string>>(() => new Set())
-  const [switchingOff, setSwitchingOff] = useState<CouponRow[] | null>(null)
-  const [bulkNotice, setBulkNotice] = useState<{ failed: boolean; message: string } | null>(null)
 
-  function refresh() {
-    setError(null)
-    queryResult.refresh()
-  }
+  const load = useCallback(async () => {
+    try {
+      setRows(await api.listCoupons())
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
 
   async function save() {
     if (!draft) return
@@ -158,6 +157,7 @@ export function CouponsPage() {
         is_public: draft.is_public,
       })
       setDraft(null)
+      await load()
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -166,14 +166,12 @@ export function CouponsPage() {
   }
 
   async function toggle(c: CouponRow) {
-    setBusy(true)
     setError(null)
     try {
       await api.setCouponActive(c.code, !c.is_active)
+      await load()
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
-    } finally {
-      setBusy(false)
     }
   }
 
@@ -184,6 +182,7 @@ export function CouponsPage() {
     try {
       await api.deleteCoupon(deleting.code)
       setDeleting(null)
+      await load()
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
       setDeleting(null)
@@ -194,28 +193,6 @@ export function CouponsPage() {
 
   const platform = (rows ?? []).filter((c) => c.restaurant_id === null)
   const vendor = (rows ?? []).filter((c) => c.restaurant_id !== null)
-  const liveCodes = (rows ?? []).filter((c) => couponStateOf(c) === 'live')
-  const targets = liveCodes.filter((c) => selected.has(c.code))
-  const select = (code: string) => setSelected((previous) => {
-    const next = new Set(previous)
-    if (next.has(code)) next.delete(code)
-    else next.add(code)
-    return next
-  })
-  async function switchOffSelected() {
-    if (!switchingOff) return
-    setBusy(true)
-    try {
-      const result = await runBulk(switchingOff, (c) => api.setCouponActive(c.code, false))
-      const failed = result.filter((r) => r.error !== null)
-      setSelected(new Set(failed.map((r) => r.item.code)))
-      setBulkNotice({ failed: failed.length > 0, message: `Codes switched off: ${result.length - failed.length}. Failed: ${failed.length}.` +
-        (failed.length ? ` Still selected: ${failed.map((r) => `${r.item.code}: ${r.error}`).join('; ')}` : '') })
-      setSwitchingOff(null)
-    } finally {
-      setBusy(false)
-    }
-  }
 
   return (
     <>
@@ -226,34 +203,24 @@ export function CouponsPage() {
             ? `${platform.length} platform code${platform.length === 1 ? '' : 's'} · ${vendor.length} run by restaurants`
             : 'Codes that work at any restaurant.'
         }
-        action={<div className="flex flex-wrap items-center gap-2"><Button variant="secondary" onClick={refresh}>Refresh codes</Button><Button onClick={() => setDraft(blank)}>New coupon</Button></div>}
+        action={<Button onClick={() => setDraft(blank)}>New coupon</Button>}
       />
 
       <PageBody className="space-y-8">
-        <CouponPerformance />
-        {rows && queryResult.fetching && <p role="status" className="text-sm text-ink-muted">Refreshing coupon codes…</p>}
-
         {error && (
-          <Banner tone="error" className="max-w-2xl" onDismiss={actionError ? () => setError(null) : undefined}>
+          <Banner tone="error" className="max-w-2xl" onDismiss={() => setError(null)}>
             {error}
           </Banner>
         )}
 
         {rows === null ? (
-          queryResult.error ? <EmptyState title="Coupon codes could not be loaded" body="Retry to reload the list." action={<Button onClick={refresh}>Retry codes</Button>} /> : <TableSkeleton />
+          <TableSkeleton />
         ) : (
           <>
-            {bulkNotice && <Banner tone={bulkNotice.failed ? 'warn' : 'success'} onDismiss={() => setBulkNotice(null)}>{bulkNotice.message}</Banner>}
-            <div className="flex flex-wrap items-center gap-3">
-              <Button variant="secondary" size="sm" disabled={busy || queryResult.fetching || !liveCodes.length} onClick={() => setSelected(new Set(liveCodes.map((c) => c.code)))}>Select all live codes</Button>
-              <Button variant="ghost" size="sm" disabled={busy || !selected.size} onClick={() => setSelected(new Set())}>Clear selection</Button>
-              <Button variant="danger" size="sm" disabled={busy || queryResult.fetching || !targets.length} onClick={() => setSwitchingOff(targets)}>Switch off selected ({targets.length})</Button>
-            </div>
             <Table
               title="Platform codes"
               caption="Yours to write, edit and switch off. They apply at every restaurant, and the platform absorbs the discount."
               rows={platform}
-              selected={selected} onSelect={select} busy={busy || queryResult.fetching}
               empty={{
                 title: 'No platform coupon yet',
                 body: 'A platform code works at every restaurant and the platform absorbs the discount. Add one to get started.',
@@ -299,7 +266,6 @@ export function CouponsPage() {
               title="Restaurant offers"
               caption="Run by the kitchens themselves (migration 0064). Here so an unexpected discount on an order has an explanation. They can be switched off from here and only switched back on by their owner."
               rows={vendor}
-              selected={selected} onSelect={select} busy={busy || queryResult.fetching}
               empty={{
                 title: 'No restaurant is running an offer',
                 body: 'Kitchens create these themselves from their own Offers screen. Any that exist show up here.',
@@ -514,10 +480,6 @@ export function CouponsPage() {
           onCancel={() => setDeleting(null)}
         />
       )}
-      {switchingOff && <ConfirmDialog title={`Switch off ${switchingOff.length} coupon codes?`}
-        body={`These codes stop accepting new uses. Existing order discounts remain as charged. Each code is updated separately; any refusal stays selected for review. Codes: ${switchingOff.map((c) => c.code).join(', ')}.`}
-        confirmLabel="Switch off codes" tone="danger" busy={busy}
-        onConfirm={() => void switchOffSelected()} onCancel={() => setSwitchingOff(null)} />}
     </>
   )
 }
@@ -530,9 +492,6 @@ function Table({
   onEdit,
   onToggle,
   onDelete,
-  selected,
-  onSelect,
-  busy,
 }: {
   title: string
   caption: string
@@ -541,9 +500,6 @@ function Table({
   onEdit?: (c: CouponRow) => void
   onToggle: (c: CouponRow) => void
   onDelete?: (c: CouponRow) => void
-  selected: Set<string>
-  onSelect: (code: string) => void
-  busy: boolean
 }) {
   return (
     <section>
@@ -556,7 +512,6 @@ function Table({
         <DataTable label="Coupons" minWidth={820}>
           <thead>
             <tr>
-              <Th>Select</Th>
               <Th>Code</Th>
               <Th>Worth</Th>
               <Th align="right">Redeemed</Th>
@@ -571,7 +526,6 @@ function Table({
               const state = couponStateOf(c)
               return (
                 <tr key={c.code}>
-                  <Td><input type="checkbox" aria-label={`Select ${c.code}`} checked={selected.has(c.code) && state === 'live'} disabled={busy || state !== 'live'} onChange={() => onSelect(c.code)} className="size-4 accent-brand-ink" /></Td>
                   <Td>
                     <p className="font-semibold text-ink">{c.code}</p>
                     {c.restaurant_name && (
@@ -602,7 +556,6 @@ function Table({
                         <Button
                           variant="ghost"
                           size="sm"
-                          disabled={busy}
                           onClick={() => onEdit(c)}
                         >
                           Edit
@@ -613,7 +566,6 @@ function Table({
                         <Button
                           variant="secondary"
                           size="sm"
-                          disabled={busy}
                           onClick={() => onToggle(c)}
                         >
                           {c.is_active ? 'Switch off' : 'Switch on'}
@@ -623,7 +575,6 @@ function Table({
                         <Button
                           variant="ghost"
                           size="sm"
-                          disabled={busy}
                           onClick={() => onDelete(c)}
                         >
                           Delete

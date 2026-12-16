@@ -29,7 +29,6 @@ import {
 } from '../ui/primitives'
 import { useToast } from '../ui/toast'
 import { inr } from '../lib/money'
-import { ExportCsv } from '../ui/ExportCsv'
 
 /// The whole order book — every order ever placed, not just the open ones.
 ///
@@ -264,21 +263,6 @@ export function AllOrdersPage() {
         title="All orders"
         subtitle={subtitle}
         action={
-          <div className="flex flex-wrap items-center gap-2">
-          <ExportCsv rows={rows} filename={`orders-page-${page + 1}`} columns={[
-            { label: 'Order', value: (r) => r.order_id },
-            { label: 'Restaurant', value: (r) => r.restaurant_name },
-            { label: 'Status', value: (r) => r.status },
-            { label: 'Reason', value: (r) => r.status_reason },
-            { label: 'Placed at', value: (r) => r.placed_at },
-            { label: 'Total (INR)', value: (r) => r.total },
-            { label: 'Payment method', value: (r) => r.payment_method },
-            { label: 'Coupon', value: (r) => r.coupon_code },
-            { label: 'Invoice', value: (r) => r.invoice_no },
-            { label: 'Items', value: (r) => r.item_count },
-            { label: 'Rider', value: (r) => r.rider_name },
-            { label: 'Delivery state', value: (r) => r.delivery_state },
-          ]} />
           <Button
             variant="secondary"
             onClick={() =>
@@ -287,7 +271,6 @@ export function AllOrdersPage() {
           >
             Refresh
           </Button>
-          </div>
         }
       />
 

@@ -19,7 +19,6 @@ import {
 } from '../ui/primitives'
 import { inr } from '../lib/money'
 import { useUrlState } from '../ui/urlState'
-import { ExportCsv } from '../ui/ExportCsv'
 
 /// Money going back out (migration 0077).
 ///
@@ -214,21 +213,6 @@ export function RefundsPage() {
             : 'Raised automatically when an order ends without being delivered.'
         }
         action={
-          <div className="flex flex-wrap items-center gap-2">
-          <ExportCsv rows={rows} filename={`refunds-${filter}`} columns={[
-            { label: 'Refund ID', value: (r) => r.id },
-            { label: 'Order', value: (r) => r.order_id },
-            { label: 'Restaurant', value: (r) => r.restaurant_name },
-            { label: 'Amount (INR)', value: (r) => r.amount },
-            { label: 'Funded by', value: (r) => r.funded_by },
-            { label: 'Status', value: (r) => r.status },
-            { label: 'Reason', value: (r) => r.reason },
-            { label: 'Expected by', value: (r) => r.expected_by },
-            { label: 'Gateway reference', value: (r) => r.gateway_refund_id },
-            { label: 'Failure reason', value: (r) => r.failure_reason },
-            { label: 'Created at', value: (r) => r.created_at },
-            { label: 'Paid at', value: (r) => r.paid_at },
-          ]} />
           <Button onClick={() => {
             setIssuing(true)
             setOrderId('')
@@ -238,7 +222,6 @@ export function RefundsPage() {
           }}>
             Refund an order
           </Button>
-          </div>
         }
       />
 

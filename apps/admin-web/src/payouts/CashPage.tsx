@@ -15,7 +15,6 @@ import {
   Th,
 } from '../ui/primitives'
 import { inr, inrSigned } from '../lib/money'
-import { ExportCsv } from '../ui/ExportCsv'
 
 /// Where the platform's cash actually is (migration 0076).
 ///
@@ -127,16 +126,6 @@ export function CashPage() {
     <>
       <PageHeader
         title="Rider cash"
-        action={<ExportCsv rows={rows} filename="rider-cash" columns={[
-          { label: 'Rider', value: (r) => r.partner_name },
-          { label: 'Email', value: (r) => r.partner_email },
-          { label: 'Collected (INR)', value: (r) => r.collected_total },
-          { label: 'Deposited (INR)', value: (r) => r.deposited_total },
-          { label: 'Adjustments (INR)', value: (r) => r.adjusted_total },
-          { label: 'In hand (INR)', value: (r) => r.outstanding },
-          { label: 'Last collected', value: (r) => r.last_collected_at },
-          { label: 'Last deposit', value: (r) => r.last_deposit_at },
-        ]} />}
         subtitle={
           rows
             ? `${inr(held)} held by ${holders} of ${rows.length} riders · limit ${inr(limit)}`
@@ -427,22 +416,9 @@ export function CashPage() {
           onClose={() => setViewing(null)}
           title={`${viewing.partner_name} · ${inr(viewing.outstanding)} in hand`}
           footer={
-            <>
-              <ExportCsv rows={entries} filename="rider-cash-ledger" columns={[
-                { label: 'Entry ID', value: (e) => e.id },
-                { label: 'Created at', value: (e) => e.created_at },
-                { label: 'Kind', value: (e) => e.kind },
-                { label: 'Amount (INR)', value: (e) => e.amount },
-                { label: 'Order', value: (e) => e.order_id },
-                { label: 'Payout', value: (e) => e.payout_id },
-                { label: 'Reference', value: (e) => e.reference },
-                { label: 'Note', value: (e) => e.note },
-                { label: 'Recorded by', value: (e) => e.recorded_by },
-              ]} />
-              <Button variant="secondary" onClick={() => setViewing(null)}>
-                Close
-              </Button>
-            </>
+            <Button variant="secondary" onClick={() => setViewing(null)}>
+              Close
+            </Button>
           }
         >
           {entries === null ? (
