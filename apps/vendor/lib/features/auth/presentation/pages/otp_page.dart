@@ -84,6 +84,8 @@ class _OtpPageState extends ConsumerState<OtpPage> {
                 controller: _code,
                 autofocus: true,
                 keyboardType: TextInputType.number,
+                autocorrect: false,
+                autofillHints: const <String>[AutofillHints.oneTimeCode],
                 inputFormatters: <TextInputFormatter>[
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(6),

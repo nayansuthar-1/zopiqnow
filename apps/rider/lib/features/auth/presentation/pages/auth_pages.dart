@@ -267,6 +267,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,
                         autocorrect: false,
+                        autofillHints: const <String>[AutofillHints.email],
                         style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                         decoration: InputDecoration(
                           hintText: 'rider@zopiqnow.com',

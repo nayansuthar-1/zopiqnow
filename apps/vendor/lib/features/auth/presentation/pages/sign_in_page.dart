@@ -146,6 +146,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 autocorrect: false,
+                autofillHints: const <String>[AutofillHints.email],
                 decoration: InputDecoration(
                   labelText: 'Restaurant email',
                   errorText: _error,
