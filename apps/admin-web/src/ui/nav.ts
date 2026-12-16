@@ -93,6 +93,7 @@ export const groups: {
       // Last in the group, because it is the one screen here nobody opens to
       // change something — it is where you go afterwards, to find out who did.
       { to: '/settings/audit', label: 'Audit log', end: false, icon: 'receipt' },
+      { to: '/settings/compliance', label: 'Compliance records', end: false, icon: 'checkCircle' },
     ],
   },
 ]

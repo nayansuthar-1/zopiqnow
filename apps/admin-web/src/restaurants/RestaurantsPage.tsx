@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, statusOf } from '../lib/api'
 import type { RestaurantRow, Status } from '../lib/api'
+import { useQuery } from '../lib/useQuery'
 import { PageHeader } from '../ui/AppShell'
 import {
   Banner,
@@ -49,31 +50,20 @@ function StatusPill({ status }: { status: Status }) {
 
 export function RestaurantsPage() {
   const navigate = useNavigate()
-  const [rows, setRows] = useState<RestaurantRow[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const queryResult = useQuery(['restaurants'], api.listRestaurants)
+  const rows = queryResult.data ?? null
+  const [actionError, setError] = useState<string | null>(null)
+  const error = actionError ?? queryResult.error
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Status | 'all'>('all')
   const [confirming, setConfirming] = useState<RestaurantRow | null>(null)
   const [deleting, setDeleting] = useState<RestaurantRow | null>(null)
   const [busy, setBusy] = useState(false)
 
-  // A `useCallback` with the effect depending on it, like every other list in
-  // the console. It was a plain function with `[]` beside the effect, which is
-  // correct only for as long as `load` closes over nothing that changes — and
-  // `react/exhaustive-deps` does not check that shape, so nothing would have
-  // said otherwise the day it stopped being true.
-  const load = useCallback(async () => {
+  function refresh() {
     setError(null)
-    try {
-      setRows(await api.listRestaurants())
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-    }
-  }, [])
-
-  useEffect(() => {
-    void load()
-  }, [load])
+    queryResult.refresh()
+  }
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -90,10 +80,10 @@ export function RestaurantsPage() {
 
   async function unpublish(r: RestaurantRow) {
     setBusy(true)
+    setError(null)
     try {
       await api.unpublishRestaurant(r.id)
       setConfirming(null)
-      await load()
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
       setConfirming(null)
@@ -104,10 +94,10 @@ export function RestaurantsPage() {
 
   async function destroy(r: RestaurantRow) {
     setBusy(true)
+    setError(null)
     try {
       await api.deleteRestaurant(r.id)
       setDeleting(null)
-      await load()
     } catch (e) {
       // The refusal is the useful part — "has 3 order(s) on record" — so it goes
       // to the page banner rather than vanishing with the dialog.
@@ -128,11 +118,15 @@ export function RestaurantsPage() {
             : undefined
         }
         action={
+          <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" onClick={refresh}>Refresh</Button>
           <Button onClick={() => navigate('/restaurants/new')}>Add restaurant</Button>
+          </div>
         }
       />
 
       <PageBody>
+        {rows && queryResult.fetching && <p role="status" className="mb-3 text-sm text-ink-muted">Refreshing restaurants…</p>}
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <input
             className="h-10 w-full max-w-xs rounded-field border border-field bg-white px-3 text-sm outline-none placeholder:text-ink-muted focus:border-brand-ink"
@@ -149,13 +143,13 @@ export function RestaurantsPage() {
         </div>
 
         {error && (
-          <Banner tone="error" className="mb-4" onDismiss={() => setError(null)}>
+          <Banner tone="error" className="mb-4" onDismiss={actionError ? () => setError(null) : undefined}>
             {error}
           </Banner>
         )}
 
         {rows === null ? (
-          <TableSkeleton rows={5} />
+          queryResult.error ? <EmptyState title="Restaurants could not be loaded" body="Retry to reload the list." action={<Button onClick={refresh}>Retry restaurants</Button>} /> : <TableSkeleton rows={5} />
         ) : visible.length === 0 ? (
           rows.length === 0 ? (
             <EmptyState
@@ -217,6 +211,7 @@ export function RestaurantsPage() {
                       <div className="flex justify-end gap-2">
                         <Button
                           variant="secondary"
+                          disabled={busy || queryResult.fetching}
                           className="h-9 px-3"
                           onClick={() => navigate(`/restaurants/${r.id}`)}
                         >
@@ -225,6 +220,7 @@ export function RestaurantsPage() {
                         {r.is_active ? (
                           <Button
                             variant="ghost"
+                            disabled={busy || queryResult.fetching}
                             className="h-9 px-3"
                             onClick={() => setConfirming(r)}
                           >
@@ -239,6 +235,7 @@ export function RestaurantsPage() {
                           // refusal already says better.
                           <Button
                             variant="ghost"
+                            disabled={busy || queryResult.fetching}
                             className="h-9 px-3"
                             onClick={() => setDeleting(r)}
                           >

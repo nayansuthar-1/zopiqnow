@@ -16,6 +16,7 @@ import {
   Skeleton,
 } from '../ui/primitives'
 import { useToast } from '../ui/toast'
+import { runBulk } from '../lib/bulk'
 
 /// What the platform noticed while nobody was looking.
 ///
@@ -85,6 +86,26 @@ export function AlertsPage() {
   const [incidents, setIncidents] = useState<RiderNoShowRow[] | null>(null)
 
   const [suspending, setSuspending] = useState<AdminAlertRow | null>(null)
+  const [selected, setSelected] = useState<Set<number>>(() => new Set())
+  const [clearing, setClearing] = useState<AdminAlertRow[] | null>(null)
+  const [bulkNotice, setBulkNotice] = useState<{ failed: boolean; message: string } | null>(null)
+  const eligible = (rows ?? []).filter((r) => r.kind === RIDER_NO_SHOWS && !r.resolved_at)
+  const targets = eligible.filter((r) => selected.has(r.id))
+  async function clearSelected() {
+    if (!clearing) return
+    setBusy(true)
+    try {
+      const result = await runBulk(clearing, (r) => api.resolveAlert(r.id))
+      const failed = result.filter((r) => r.error !== null)
+      setSelected(new Set(failed.map((r) => r.item.id)))
+      setBulkNotice({ failed: failed.length > 0, message: `Alerts cleared: ${result.length - failed.length}. Failed: ${failed.length}.` +
+        (failed.length ? ` Still selected: ${failed.map((r) => `#${r.item.id}: ${r.error}`).join('; ')}` : '') })
+      setClearing(null)
+      await load(filter)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const load = useCallback(async (f: Filter) => {
     try {
@@ -175,6 +196,12 @@ export function AlertsPage() {
       />
 
       <PageBody className="space-y-4">
+        {bulkNotice && <Banner tone={bulkNotice.failed ? 'warn' : 'success'} onDismiss={() => setBulkNotice(null)}>{bulkNotice.message}</Banner>}
+        {eligible.length > 0 && <div className="flex flex-wrap items-center gap-3">
+          <Button variant="secondary" size="sm" disabled={busy} onClick={() => setSelected(new Set(eligible.map((r) => r.id)))}>Select no-show alerts</Button>
+          <Button variant="ghost" size="sm" disabled={busy || !selected.size} onClick={() => setSelected(new Set())}>Clear selection</Button>
+          <Button variant="secondary" size="sm" disabled={busy || !targets.length} onClick={() => setClearing(targets)}>Clear selected ({targets.length})</Button>
+        </div>}
         {error && (
           <Banner tone="error" onDismiss={() => setError(null)}>
             {error}
@@ -199,6 +226,12 @@ export function AlertsPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
+                  {!row.resolved_at && row.kind === RIDER_NO_SHOWS && <input type="checkbox" aria-label={`Select alert ${row.id}`} className="size-4 accent-brand-ink" checked={selected.has(row.id)} disabled={busy} onChange={() => setSelected((previous) => {
+                    const next = new Set(previous)
+                    if (next.has(row.id)) next.delete(row.id)
+                    else next.add(row.id)
+                    return next
+                  })} />}
                   <h2 className="text-base font-bold text-ink">{row.title}</h2>
                   {row.resolved_at ? (
                     <Pill tone="neutral">Cleared</Pill>
@@ -319,6 +352,9 @@ export function AlertsPage() {
           onCancel={() => setSuspending(null)}
         />
       )}
+      {clearing && <ConfirmDialog title={`Clear ${clearing.length} no-show alerts?`}
+        body={`This acknowledges these alerts without suspending any rider. Each alert keeps its existing audit trail. Any refusal remains selected. Alerts: ${clearing.map((r) => `#${r.id}`).join(', ')}.`}
+        confirmLabel="Clear alerts" busy={busy} onConfirm={() => void clearSelected()} onCancel={() => setClearing(null)} />}
     </>
   )
 }

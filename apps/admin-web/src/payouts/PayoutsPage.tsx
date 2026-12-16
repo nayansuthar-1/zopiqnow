@@ -17,6 +17,7 @@ import {
 } from '../ui/primitives'
 import { inr } from '../lib/money'
 import { useUrlState } from '../ui/urlState'
+import { ExportCsv } from '../ui/ExportCsv'
 
 /// What the platform owes its riders, and the record that it paid.
 ///
@@ -88,6 +89,20 @@ export function PayoutsPage() {
     <>
       <PageHeader
         title="Rider payouts"
+        action={<ExportCsv rows={rows} filename={`rider-payouts-${filter}`} columns={[
+          { label: 'Payout ID', value: (r) => r.id },
+          { label: 'Rider', value: (r) => r.partner_name },
+          { label: 'Email', value: (r) => r.partner_email },
+          { label: 'Week start', value: (r) => r.period_start },
+          { label: 'Week end', value: (r) => r.period_end },
+          { label: 'Deliveries', value: (r) => r.delivery_count },
+          { label: 'Gross earned (INR)', value: (r) => r.gross_amount },
+          { label: 'Cash withheld (INR)', value: (r) => r.cash_withheld },
+          { label: 'Payable (INR)', value: (r) => r.amount },
+          { label: 'Status', value: (r) => r.status },
+          { label: 'Reference', value: (r) => r.reference },
+          { label: 'Paid at', value: (r) => r.paid_at },
+        ]} />}
         subtitle={
           rows
             ? `${rows.length} shown · ${inr(owed)} still owed`

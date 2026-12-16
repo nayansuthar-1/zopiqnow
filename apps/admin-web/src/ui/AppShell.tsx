@@ -5,6 +5,8 @@ import { useSession } from '../auth/context'
 import { CommandPalette } from './CommandPalette'
 import { currentLink, groups } from './nav'
 import { Icon } from './primitives'
+import { AttentionBell } from './AttentionBell'
+import { KeyboardShortcuts } from './KeyboardShortcuts'
 
 /// The frame every signed-in screen sits in. A fixed sidebar on desktop, a row
 /// of tabs under the header on narrow windows — this is an ops tool used at a
@@ -73,6 +75,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
         </div>
 
+        <div className="px-3 pb-3"><AttentionBell /></div>
+
         {/* Below md the nav was one horizontal strip of twenty links with the
             group headings hidden, so finding "Rider cash" meant scrubbing a
             scroller with no landmarks in it. As a disclosure the headings come
@@ -119,6 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="hidden shrink-0 border-t border-line px-5 py-4 md:block">
+          <KeyboardShortcuts />
           <p className="truncate text-xs text-ink-muted" title={email ?? undefined}>
             {email}
           </p>

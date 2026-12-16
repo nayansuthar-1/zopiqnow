@@ -1,4 +1,5 @@
 import { supabase, messageFor } from './supabase'
+import { rpcChanged } from './queryChanges'
 
 /// Every call the console makes, in one file.
 ///
@@ -39,6 +40,7 @@ export class ApiError extends Error {}
 async function rpc<T>(fn: string, params?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, params)
   if (error) throw new ApiError(messageFor(error))
+  rpcChanged(fn)
   return data as T
 }
 
@@ -915,6 +917,19 @@ export const api = {
 
   listCoupons: () => rpc<CouponRow[]>('admin_list_coupons'),
 
+  attention: () => rpc<AdminAttention>('admin_attention'),
+
+  compliance: (kind: 'consents' | 'closures', surface: string | null, limit: number, offset: number) =>
+    rpc<ComplianceData>('admin_compliance', { p_kind: kind, p_surface: surface, p_limit: limit, p_offset: offset }),
+
+  orderInsights: (days: number, serviceAreaId: string | null) =>
+    rpc<OrderInsightsData>('admin_order_insights', { p_days: days, p_service_area_id: serviceAreaId }),
+
+  customerCohorts: (weeks: number) => rpc<CustomerCohortsData>('admin_customer_cohorts', { p_weeks: weeks }),
+
+  couponPerformance: (days: number) =>
+    rpc<CouponPerformanceRow[]>('admin_coupon_performance', { p_days: days }),
+
   /// Platform coupons only — it writes `restaurant_id = null` and refuses a code
   /// in a restaurant's reserved `<id>-…` namespace.
   saveCoupon: (c: {
@@ -1493,6 +1508,54 @@ export const DELIVERY_LABEL: Record<DeliveryState, string> = {
   arrived_at_customer: 'at the door',
   delivered: 'delivered',
   cancelled: 'released',
+}
+
+/// Windowed campaign results. The ratio is a percentage, null without GMV.
+export type CouponPerformanceRow = {
+  code: string
+  restaurant_name: string | null
+  funded_by: 'platform' | 'restaurant'
+  redemptions: number
+  delivered: number
+  open_orders: number
+  stopped: number
+  discount_given: number
+  gmv: number
+  new_customers: number
+  returning_customers: number
+  discount_to_gmv: number | null
+}
+
+export type AdminAttention = {
+  alerts: number
+  tickets: number
+  refunds: number
+  total: number
+  items: { id: string; kind: 'refund' | 'ticket' | 'alert'; title: string; href: string; created_at: string }[]
+}
+
+export type OrderInsightsData = {
+  days: number
+  service_area_id: string | null
+  towns: { id: string; name: string }[]
+  funnel: { placed: number; accepted: number; picked_up: number; delivered: number; cancelled: number; rejected: number; open_orders: number }
+  reasons: { status: 'cancelled' | 'rejected'; reason: string; orders: number; share: number }[]
+  demand: { weekday: number; hour: number; orders: number }[]
+}
+
+export type ComplianceData = {
+  acceptance_count: number
+  closure_count: number
+  total_count: number
+  acceptances: { id: string; user_id: string; version: string; surface: 'customer' | 'vendor' | 'rider'; documents: string[]; accepted_at: string }[]
+  closures: { token: string; deleted_at: string; orders_kept: number }[]
+}
+
+export type CustomerCohortsData = {
+  weeks: number
+  current_week: string
+  weekly: { week: string; customers: number; new_customers: number; returning_customers: number; partial: boolean }[]
+  cohorts: { cohort_week: string; customers: number; retention: { offset: number; customers: number | null; percent: number | null; partial: boolean }[] }[]
 }
 
 /// A coupon as the console lists it. `restaurant_id` null is a platform code —

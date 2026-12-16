@@ -19,6 +19,56 @@ back to two typed coordinate fields and says so, and the operations map (`/map`)
 what it would have drawn instead of showing a basemap. Both load the script through
 `src/ui/maps.ts`, which is also the only place the key is read.
 
+## Verification and pending deployment (16 December 2026)
+
+```sh
+npm ci
+npm run lint
+npm test
+npm run build
+```
+
+CI now runs these admin checks alongside the existing Flutter job. Tests use the
+already pinned TypeScript compiler and Node's test runner; no dependency versions
+or lockfiles were changed.
+
+The local backlog batch implements CSV exports, the shared attention bell,
+recorded order progress, outcome reasons, hourly demand, customer cohorts,
+read-only compliance records, keyboard navigation and bulk coupon/no-show actions.
+Bulk work calls the existing RPC once per target, at most three concurrently,
+and retains failed selections. It does not bulk-pay transfers or suspend riders.
+The five report surfaces plus Restaurants, Coupons, Reviews and People share a
+session-owned, bounded memory cache with request deduplication and focus
+revalidation. Successful writes explicitly invalidate affected reads, including
+changes made from the restaurant wizard. Reads started before a write cannot
+overwrite the replacement response. Refused writes leave cached results intact.
+Money workflows, bank details and private person sheets remain uncached.
+Adoption by other suitable older read screens remains pending.
+
+Before deploying this build, apply migrations **0172 through 0176 in order**.
+They add the report RPCs and queue broadcasts; the frontend otherwise reports
+missing RPC errors. No production migration or deployment was performed here.
+Run the SQL suite described in [supabase/tests/README.md](../../supabase/tests/README.md),
+then exercise the new pages with a signed-in admin against the deployed schema.
+
+For an isolated browser smoke test of the built app, from the repository root:
+
+```sh
+node tool/admin-browser-smoke.mjs
+```
+
+The tool launches an isolated headless Chrome profile under ignored `build/`,
+rewrites Supabase traffic to local fixtures and blocks resolution of Supabase
+hosts. It uses no real login or backend. Set `CHROME_BINARY` if Chrome is not at
+the standard Windows path. It checks exports, the attention dialog, report ranges
+and stale responses, error/retry paths, compliance views, keyboard/input/modal
+guards, narrow layouts and partial bulk failures. Screenshots remain in the
+printed build directory. This supplements, rather than replaces, a production
+Realtime and admin smoke test.
+It also checks mutation invalidation across the wizard and roster, stale reads
+arriving after edits, coupon changes updating performance, People moderation,
+uncached private sheets, review summaries/pagination, and initial list retries.
+
 ## Getting in
 
 Two doors, both ending in a Supabase session that `is_admin()` has the final word on.

@@ -21,6 +21,7 @@ import {
 } from '../ui/primitives'
 import { inr, inrSigned } from '../lib/money'
 import { useUrlState } from '../ui/urlState'
+import { ExportCsv } from '../ui/ExportCsv'
 
 /// What the platform owes its restaurants, and the record that it paid.
 ///
@@ -162,6 +163,23 @@ export function SettlementsPage() {
     <>
       <PageHeader
         title="Restaurant settlements"
+        action={<ExportCsv rows={rows} filename={`settlements-${filter}`} columns={[
+          { label: 'Statement ID', value: (r) => r.id },
+          { label: 'Restaurant', value: (r) => r.restaurant_name },
+          { label: 'Week start', value: (r) => r.period_start },
+          { label: 'Week end', value: (r) => r.period_end },
+          { label: 'Orders', value: (r) => r.order_count },
+          { label: 'Gross sales (INR)', value: (r) => r.gross_sales },
+          { label: 'Restaurant discounts (INR)', value: (r) => r.vendor_funded_discount },
+          { label: 'Commission (INR)', value: (r) => r.commission },
+          { label: 'Refunds (INR)', value: (r) => r.refunds },
+          { label: 'Adjustments (INR)', value: (r) => r.adjustments },
+          { label: 'Net payable (INR)', value: (r) => r.net_payable },
+          { label: 'Status', value: (r) => r.status },
+          { label: 'Hold until', value: (r) => r.hold_until },
+          { label: 'Reference', value: (r) => r.reference },
+          { label: 'Paid at', value: (r) => r.paid_at },
+        ]} />}
         subtitle={
           rows
             ? `${rows.length} shown · ${inr(owed)} still owed`

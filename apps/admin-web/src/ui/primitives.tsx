@@ -758,7 +758,7 @@ export function DataTable({
       <table
         aria-label={label}
         style={minWidth ? { minWidth } : undefined}
-        className="w-full border-separate border-spacing-0 text-left text-sm [&_tbody_td]:border-b [&_tbody_td]:border-line [&_tbody_td]:align-top [&_tbody_tr:hover]:bg-canvas [&_tbody_tr:last-child_td]:border-b-0"
+        className="w-full border-separate border-spacing-0 text-left text-sm [&_tbody_td]:border-b [&_tbody_td]:border-line [&_tbody_td]:align-top [&_tbody_tr:hover]:bg-canvas [&_tbody_tr:focus-within]:bg-brand-soft [&_tbody_tr:last-child_td]:border-b-0"
       >
         {children}
       </table>

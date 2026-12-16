@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useUrlState } from '../ui/urlState'
 import { api } from '../lib/api'
 import type {
@@ -25,6 +25,7 @@ import {
 } from '../ui/primitives'
 import { useToast } from '../ui/toast'
 import { inr } from '../lib/money'
+import { useQuery } from '../lib/useQuery'
 
 /// Everybody on the platform, and the power to shut one of them out.
 ///
@@ -386,8 +387,10 @@ function BlockDialog({
 
 export function UsersPage() {
   const toast = useToast()
-  const [users, setUsers] = useState<UserRow[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const queryResult = useQuery(['users'], api.listUsers)
+  const users = queryResult.data ?? null
+  const [actionError, setError] = useState<string | null>(null)
+  const error = actionError ?? queryResult.error
   const [filter, setFilter] = useUrlState<Filter>('filter', 'all', FILTER_VALUES)
   // `?q=` is how the palette (0157) hands a person over — there is no page for
   // one customer, so the roster narrowed to them is the nearest thing.
@@ -402,17 +405,10 @@ export function UsersPage() {
   const [confirming, setConfirming] = useState<UserRow | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const load = useCallback(() => {
+  function refresh() {
     setError(null)
-    api
-      .listUsers()
-      .then(setUsers)
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : String(e)),
-      )
-  }, [])
-
-  useEffect(load, [load])
+    queryResult.refresh()
+  }
 
   const rows = useMemo(() => {
     if (!users) return []
@@ -443,7 +439,6 @@ export function UsersPage() {
       )
       setConfirming(null)
       setOpen(null)
-      load()
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -465,15 +460,16 @@ export function UsersPage() {
             : undefined
         }
         action={
-          <Button variant="secondary" onClick={load}>
+          <Button variant="secondary" onClick={refresh}>
             Refresh
           </Button>
         }
       />
 
       <PageBody>
+        {users && queryResult.fetching && <p role="status" className="mb-3 text-sm text-ink-muted">Refreshing people…</p>}
         {error && (
-          <Banner tone="error" onDismiss={() => setError(null)}>
+          <Banner tone="error" onDismiss={actionError ? () => setError(null) : undefined}>
             {error}
           </Banner>
         )}
@@ -502,7 +498,7 @@ export function UsersPage() {
         </div>
 
         {users === null ? (
-          <TableSkeleton rows={6} />
+          queryResult.error ? <EmptyState title="People could not be loaded" body="Retry to reload the list." action={<Button onClick={refresh}>Retry people</Button>} /> : <TableSkeleton rows={6} />
         ) : rows.length === 0 ? (
           <EmptyState
             title="Nobody here"
@@ -552,7 +548,7 @@ export function UsersPage() {
                     {when(u.last_sign_in_at)}
                   </Td>
                   <Td align="right">
-                    <Button variant="secondary" onClick={() => setOpen(u)}>
+                    <Button variant="secondary" disabled={busy || queryResult.fetching} onClick={() => setOpen(u)}>
                       Open
                     </Button>
                   </Td>

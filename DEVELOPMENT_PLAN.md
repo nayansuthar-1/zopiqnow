@@ -488,13 +488,9 @@ deferred:** payouts, commission and settlement — PM_CHECKLIST §4 has no answe
 commission model, the settlement cadence, or the bank account, and those are not numbers
 to invent.
 
-### Step 9 — Dining (table reservations) — **new scope, 2026-07-10**
-Zomato-dining / Swiggy-Dineout style: browse restaurants that take bookings, pick a
-date + time slot + party size, confirm, and see/cancel upcoming bookings. Same
-frontend-first discipline: a mock `DiningRepository` (slot inventory, booking rules)
-first, UI against it, HTTP swap later. Surfaced as its own tab or a Food/Dineout
-switcher on Home — decide when the slice starts. Open product questions for the PM
-are in the pre-kickoff checklist (deposits? cancellation window? which restaurants?).
+### Step 9 — Dining (table reservations) — **deferred by the owner, 2026-12-16**
+Not needed yet. There is no Dining or table-reservation work in the current scope;
+the owner will plan it in the future. Do not treat this as the next pending slice.
 
 ---
 

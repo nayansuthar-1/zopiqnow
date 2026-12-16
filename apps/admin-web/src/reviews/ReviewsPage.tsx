@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
-import type { RestaurantRow, ReviewRow, ReviewSummary } from '../lib/api'
+import type { ReviewRow } from '../lib/api'
+import { useQuery } from '../lib/useQuery'
 import { inr } from '../lib/money'
 import { PageHeader } from '../ui/AppShell'
 import {
@@ -94,10 +95,7 @@ function Stars({ value }: { value: number | null }) {
 
 export function ReviewsPage() {
   const toast = useToast()
-  const [rows, setRows] = useState<ReviewRow[] | null>(null)
-  const [summary, setSummary] = useState<ReviewSummary | null>(null)
-  const [restaurants, setRestaurants] = useState<RestaurantRow[]>([])
-  const [error, setError] = useState<string | null>(null)
+  const [actionError, setError] = useState<string | null>(null)
 
   const [restaurantId, setRestaurantId] = useUrlState('restaurant', '')
   const [band, setBand] = useUrlState<Band>('rating', 'any', BAND_VALUES)
@@ -110,46 +108,26 @@ export function ReviewsPage() {
 
   const onlyWithComment = withComment === 'yes'
 
-  const load = useCallback(async () => {
-    try {
-      setRows(
-        await api.reviews({
-          restaurantId: restaurantId === '' ? null : restaurantId,
-          minRating: bands[band].min,
-          maxRating: bands[band].max,
-          withComment: onlyWithComment,
-          limit: PAGE_SIZE,
-          offset: page * PAGE_SIZE,
-        }),
-      )
-      setError(null)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-    }
-  }, [restaurantId, band, onlyWithComment, page])
-
-  // Its own call, and reloaded after a removal: taking a review down moves the
-  // averages, and a summary left over from before the act would contradict the
-  // sentence the database just returned.
-  const loadSummary = useCallback(async () => {
-    try {
-      setSummary(await api.reviewSummary())
-    } catch {
-      setSummary(null)
-    }
-  }, [])
-
-  useEffect(() => {
-    void load()
-  }, [load])
-
-  useEffect(() => {
-    void loadSummary()
-    api
-      .listRestaurants()
-      .then(setRestaurants)
-      .catch(() => setRestaurants([]))
-  }, [loadSummary])
+  const queryResult = useQuery(['reviews', restaurantId, band, onlyWithComment, page], () => api.reviews({
+    restaurantId: restaurantId === '' ? null : restaurantId,
+    minRating: bands[band].min,
+    maxRating: bands[band].max,
+    withComment: onlyWithComment,
+    limit: PAGE_SIZE,
+    offset: page * PAGE_SIZE,
+  }))
+  const summaryResult = useQuery(['review-summary'], api.reviewSummary)
+  const restaurantResult = useQuery(['restaurants'], api.listRestaurants)
+  const rows = queryResult.data ?? null
+  const summary = summaryResult.error ? null : summaryResult.data ?? null
+  const restaurants = restaurantResult.data ?? []
+  const error = actionError ?? queryResult.error
+  function refresh() {
+    setError(null)
+    queryResult.refresh()
+    summaryResult.refresh()
+    restaurantResult.refresh()
+  }
 
   const total = rows?.[0]?.total_count ?? 0
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
@@ -179,11 +157,9 @@ export function ReviewsPage() {
       toast(said)
       setRemoving(null)
       setReason('')
-      await loadSummary()
       // The same trick All orders uses: reloading a page whose only row just
       // went takes the pager with it, Previous included.
       if (rows?.length === 1 && page > 0) setPage(page - 1)
-      else await load()
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -197,18 +173,19 @@ export function ReviewsPage() {
         title="Reviews"
         subtitle={subtitle}
         action={
-          <Button variant="secondary" onClick={() => void load()}>
+          <Button variant="secondary" onClick={refresh}>
             Refresh
           </Button>
         }
       />
 
       <PageBody>
+        {rows && (queryResult.fetching || summaryResult.fetching) && <p role="status" className="mb-3 text-sm text-ink-muted">Refreshing reviews and ratings…</p>}
         {error && (
           <Banner
             tone="error"
             className="mb-4 max-w-2xl"
-            onDismiss={() => setError(null)}
+            onDismiss={actionError ? () => setError(null) : undefined}
           >
             {error}
           </Banner>
@@ -303,7 +280,7 @@ export function ReviewsPage() {
         </div>
 
         {rows === null ? (
-          <TableSkeleton rows={5} />
+          queryResult.error ? <EmptyState title="Reviews could not be loaded" body="Retry to reload the list." action={<Button onClick={refresh}>Retry reviews</Button>} /> : <TableSkeleton rows={5} />
         ) : rows.length === 0 ? (
           <EmptyState
             title={narrowed ? 'No match' : 'No reviews yet'}
@@ -391,6 +368,7 @@ export function ReviewsPage() {
                       <Button
                         variant="ghost"
                         size="sm"
+                        disabled={busy || queryResult.fetching}
                         onClick={() => {
                           setRemoving(r)
                           setReason('')

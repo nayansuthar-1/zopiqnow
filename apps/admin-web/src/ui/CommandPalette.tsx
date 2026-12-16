@@ -100,7 +100,12 @@ export function CommandPalette() {
       }
     }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    const openSearch = () => setOpen(true)
+    document.addEventListener('console:open-search', openSearch)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('console:open-search', openSearch)
+    }
   }, [])
 
   // Reset on open rather than on close, so the dialog never animates its own
