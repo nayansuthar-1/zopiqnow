@@ -279,6 +279,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                             borderRadius: ZopiqRadii.rMd,
                           ),
                         ),
+                        textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _send(),
                       ),
                       const SizedBox(height: ZopiqSpacing.md),

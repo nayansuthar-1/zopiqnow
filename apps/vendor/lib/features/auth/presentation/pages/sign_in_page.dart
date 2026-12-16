@@ -150,6 +150,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                   labelText: 'Restaurant email',
                   errorText: _error,
                 ),
+                textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _send(),
               ),
               const SizedBox(height: ZopiqSpacing.md),

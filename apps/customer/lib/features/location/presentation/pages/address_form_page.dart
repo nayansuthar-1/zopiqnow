@@ -243,6 +243,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
 
           _Field(
             controller: _line1,
+            textInputAction: TextInputAction.next,
             label: 'Flat / building / street',
             hint: 'Flat 402, Cyber Towers',
             autofocus: !isEdit,
@@ -250,12 +251,14 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
           const SizedBox(height: ZopiqSpacing.md),
           _Field(
             controller: _city,
+            textInputAction: TextInputAction.next,
             label: 'City',
             hint: 'Hyderabad',
           ),
           const SizedBox(height: ZopiqSpacing.md),
           _Field(
             controller: _label,
+            textInputAction: TextInputAction.next,
             label: 'Save as (optional)',
             hint: 'Home, Work, Mum\'s place',
           ),
@@ -386,12 +389,24 @@ class _Field extends StatelessWidget {
     this.autofocus = false,
     this.maxLength,
     this.capitalizeSentences = false,
+    this.textInputAction,
   });
 
   final TextEditingController controller;
   final String label;
   final String hint;
   final bool autofocus;
+
+  /// What the keyboard's action key does.
+  ///
+  /// Given on every single-line field so the key reads "Next" and moves to the
+  /// one below, instead of the newline it was — which on a four-field address
+  /// form meant dismissing the keyboard and tapping the next box by hand, four
+  /// times, for every address anybody saves.
+  ///
+  /// Left null on the rider note, which is the one multi-line field here: a
+  /// newline is a legitimate thing to type into it.
+  final TextInputAction? textInputAction;
 
   /// Set only on the rider note, where the column has a limit (0061) and the
   /// counter is the honest way to show it.
@@ -405,6 +420,7 @@ class _Field extends StatelessWidget {
     return TextField(
       controller: controller,
       autofocus: autofocus,
+      textInputAction: textInputAction,
       maxLength: maxLength,
       maxLines: capitalizeSentences ? 2 : 1,
       textCapitalization: capitalizeSentences

@@ -371,6 +371,7 @@ class _AddDialogState extends State<_AddDialog> {
               helperText: 'A sign-in code will be sent to this email',
               errorText: _error,
             ),
+            textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: ZopiqSpacing.lg),

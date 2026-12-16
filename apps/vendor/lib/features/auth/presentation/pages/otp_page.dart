@@ -92,6 +92,7 @@ class _OtpPageState extends ConsumerState<OtpPage> {
                   labelText: '6-digit code',
                   errorText: _error,
                 ),
+                textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _verify(),
               ),
               const SizedBox(height: ZopiqSpacing.lg),
